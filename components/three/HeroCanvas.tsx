@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { MeshDistortMaterial, Float } from "@react-three/drei";
 import * as THREE from "three";
@@ -149,10 +149,20 @@ export default function HeroCanvas({
   const host = useRef<HTMLDivElement>(null);
   usePointerOver(host);
 
+  // The first-visit vault runs its own shader on top of us: draw one frame (so everything is
+  // compiled), then leave the GPU alone until the intro is over.
+  const [idle, setIdle] = useState(() => document.documentElement.dataset.intro === "vault");
+  useEffect(() => {
+    const wake = () => setIdle(false);
+    window.addEventListener("preloader:done", wake);
+    return () => window.removeEventListener("preloader:done", wake);
+  }, []);
+
   return (
     <div ref={host} className="hero-canvas">
       <Canvas
         dpr={[1, 1.8]}
+        frameloop={idle ? "demand" : "always"}
         // The site zooms to 80% on laptops (globals.css). Measuring with getBoundingClientRect
         // returns zoomed sizes, which left the canvas 20% short (the blob got cut off on a hard
         // edge). offsetSize measures in page pixels, so the canvas always fills the hero.

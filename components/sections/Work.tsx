@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -207,7 +207,11 @@ function WorkCard({
 export default function Work() {
   const [filter, setFilter] = useState<FilterId>("all");
   const [active, setActive] = useState<WorkItem | null>(null);
-  const still = useReducedMotion() ?? false;
+  // The server can't know the motion preference, so the first client render must match its
+  // animated markup; switch right after. (Branching during hydration broke the whole page.)
+  const prefersStill = useReducedMotion() ?? false;
+  const [still, setStill] = useState(false);
+  useEffect(() => setStill(prefersStill), [prefersStill]);
 
   // The whole grid leans a touch into fast scrolls, then springs back.
   const { scrollY } = useScroll();
@@ -326,7 +330,8 @@ export default function Work() {
                       : "Play";
               return (
                 <WorkCard
-                  key={item.id}
+                  // remount on the switch, or cards would keep their hidden "before" styles
+                  key={still ? `${item.id}-still` : item.id}
                   item={item}
                   className={cardClass}
                   cursor={cursor}

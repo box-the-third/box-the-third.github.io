@@ -85,7 +85,8 @@ export default function Hero() {
   useEffect(() => {
     const done = () => setReady(true);
     window.addEventListener("preloader:done", done);
-    const t = setTimeout(done, 3200); // safety net
+    // safety net (the first-visit vault intro runs longer than the quick loader)
+    const t = setTimeout(done, document.documentElement.dataset.intro === "vault" ? 15000 : 3200);
     return () => {
       window.removeEventListener("preloader:done", done);
       clearTimeout(t);
