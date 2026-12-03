@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { isMuted, quietFor, setMuted, sfxClick, sfxDone, sfxFoot, sfxPip, sfxStep, sfxTick, unlockAudio } from "@/lib/sfx";
+import { isMuted, quietFor, setMuted, sfxClick, sfxDone, sfxPip, sfxStep, sfxTick, unlockAudio } from "@/lib/sfx";
 import PipFace from "@/components/ui/PipFace";
 import { signInWithGoogle } from "@/lib/oauth";
 import { askPip, type PipReply } from "@/lib/pip/ask";
@@ -17,7 +17,8 @@ const FistBump = dynamic(() => import("@/components/ui/FistBump"), { ssr: false 
 /**
  * Temu Bhodbhar (code name Pip): the site's lifelong companion, now in 3D.
  * - Always present, on every page, after the preloader finishes.
- * - Home page, wide screens: the tour is a walk. He strolls to each nav item while the rest
+ * - He is weightless: he floats in his corner and the scroll pulls on him like gravity.
+ * - Home page, wide screens: the tour is a flight. He glides to each nav item while the rest
  *   of the page dims behind a spotlight, and his explanation stays on screen.
  * - Home page, narrow screens: a section-by-section tour (the nav is a hamburger there).
  * - First-ever visit offers the tour; return visits get a short "welcome back".
@@ -118,8 +119,7 @@ export default function Guide() {
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false); // speech bubble (idle / section tour)
   const [nudge, setNudge] = useState(false); // guest reached for a member feature
-  // alive: runs with the scroll, hangs off the navbar, wanders off when idle
-  const [scrolling, setScrolling] = useState(false);
+  // alive: floats, is pulled about by the scroll (see `float` in Bhodbhar3D), hangs off the navbar, wanders off when idle
   const [look, setLook] = useState(0); // head pitch: -1 up, 1 down
   const [gaze, setGaze] = useState(0); // head yaw while hanging
   const [hang, setHang] = useState(false);
@@ -261,7 +261,7 @@ export default function Guide() {
     if (!ready) return;
     const measure = () => {
       const small = window.innerWidth < 640;
-      setSize(small ? { w: 92, h: 127 } : { w: 120, h: 166 });
+      setSize(small ? { w: 92, h: 127 } : { w: 104, h: 144 });
     };
     measure();
     window.addEventListener("resize", measure);
@@ -281,13 +281,6 @@ export default function Guide() {
       window.removeEventListener("resize", place);
     };
   }, [ready, size]);
-
-  // Footsteps while walking.
-  useEffect(() => {
-    if (!walking) return;
-    const id = setInterval(sfxFoot, 270);
-    return () => clearInterval(id);
-  }, [walking]);
 
   const scrollTo = useCallback((sel?: string) => {
     if (!sel) return;
@@ -462,7 +455,7 @@ export default function Guide() {
     setTimeout(() => inputRef.current?.focus(), 30);
   };
 
-  // ---- alive: hop onto the navbar, wander off, run with the scroll
+  // ---- alive: hop onto the navbar, drift off
   const clearLife = () => {
     lifeTimers.current.forEach(clearTimeout);
     lifeTimers.current = [];
@@ -552,24 +545,9 @@ export default function Guide() {
       life.current.lastAct = Date.now();
       if (life.current.state === "away" && Date.now() - life.current.awaySince > 6000) live.current.comeBack();
     };
-    let lastY = window.scrollY;
-    let calm: ReturnType<typeof setTimeout> | null = null;
     const onScroll = () => {
       act();
-      const y = window.scrollY;
-      const d = y - lastY;
-      lastY = y;
-      const L = live.current;
-      if (reducedMotion()) return;
-      if (life.current.state === "hang") L.dropHang();
-      if (life.current.state !== "idle" || L.busy || !L.atRest) return;
-      setScrolling(true);
-      if (Math.abs(d) > 1) setLook(d > 0 ? 0.55 : -0.55);
-      if (calm) clearTimeout(calm);
-      calm = setTimeout(() => {
-        setScrolling(false);
-        setLook(0);
-      }, 180);
+      if (life.current.state === "hang" && !reducedMotion()) live.current.dropHang();
     };
     const onNav = (e: Event) => {
       act();
@@ -597,7 +575,6 @@ export default function Guide() {
       window.removeEventListener("pointerover", onNav);
       window.removeEventListener("pointerdown", onNav);
       clearInterval(idleTimer);
-      if (calm) clearTimeout(calm);
       clearLife();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -747,8 +724,9 @@ export default function Guide() {
               <Bhodbhar3D
                 width={size.w}
                 height={size.h}
-                walking={walking || scrolling}
-                facing={scrolling && !walking ? -1 : facing}
+                walking={walking}
+                facing={facing}
+                float={!reduced.current}
                 talking={talking}
                 hang={hang}
                 air={air}

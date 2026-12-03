@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Unbounded, Outfit, JetBrains_Mono } from "next/font/google";
 import { site } from "@/content/site";
+import { introScript } from "@/lib/intro";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import AuthProvider from "@/components/providers/AuthProvider";
 import Preloader from "@/components/ui/Preloader";
@@ -12,6 +13,7 @@ import Footer from "@/components/layout/Footer";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 import "./components.css";
+import "./vault.css";
 
 // Display face for hero, titles, logo and loader: wide, rounded Unbounded.
 const unbounded = Unbounded({
@@ -141,6 +143,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

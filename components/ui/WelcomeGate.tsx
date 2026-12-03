@@ -16,6 +16,21 @@ const PERKS = [
 
 type GateWindow = Window & { lenis?: { stop: () => void; start: () => void } };
 
+// First time at this card? Greet them as new. Remembered per browser, fixed per page load.
+const MET = "gate:met";
+let greeted: string | undefined;
+function greetOnce(): string {
+  if (greeted) return greeted;
+  greeted = "Welcome";
+  try {
+    if (localStorage.getItem(MET)) greeted = "Welcome back";
+    localStorage.setItem(MET, "1");
+  } catch {
+    /* ignore */
+  }
+  return greeted;
+}
+
 /**
  * First thing a signed-out visitor sees on the home page: sign in with Google,
  * use email, or continue as a guest. Guests browse freely, and Temu Bhodbhar
@@ -27,6 +42,7 @@ export default function WelcomeGate() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const [phase, setPhase] = useState<"pending" | "open" | "done">("pending");
+  const [greeting, setGreeting] = useState("Welcome");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [openDoc, setOpenDoc] = useState<LegalDoc | null>(null);
@@ -44,7 +60,10 @@ export default function WelcomeGate() {
     document.documentElement.setAttribute("data-gate", "1");
     if (loading) return;
     if (user) finish();
-    else setPhase("open");
+    else {
+      setGreeting(greetOnce());
+      setPhase("open");
+    }
   }, [phase, pathname, loading, user, finish]);
 
   // Freeze the page behind the gate.
@@ -81,7 +100,7 @@ export default function WelcomeGate() {
       <div className="login-cta gate-card">
         <div className="login-cta-copy">
           <div className="eyebrow" style={{ marginBottom: 18 }}>
-            Welcome back
+            {greeting}
           </div>
           <h2 className="login-cta-title">
             Your boring things, <em>organized neatly.</em>

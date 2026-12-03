@@ -3169,6 +3169,11 @@
    Temu Bhodbhar in 3D + the walking nav tour
    ═══════════════════════════════════════════════════════════════ */
 .b3d-slot { pointer-events: none; }
+/* These are placed from JS with on-screen pixels (getBoundingClientRect, innerWidth). Undo the
+   laptop zoom in globals.css for them, or everything lands 20% short of its target. */
+@media (min-width: 1024px) {
+  .b3d, .b3d-slot, .tour-spot, .tour-bubble, .fb-root { zoom: 1.25; }
+}
 .b3d {
   position: fixed;
   left: 0;
