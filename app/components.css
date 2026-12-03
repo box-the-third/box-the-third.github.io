@@ -2940,6 +2940,26 @@ html[data-gate] .pip-mute { display: none; }
 @keyframes pip-pill-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pip-askpill { animation: none; } }
 
+/* phones: no pill, he glows instead and is the button himself */
+@media (max-width: 640px) {
+  .pip-askpill { display: none; }
+  .b3d.beckon::before {
+    content: "";
+    position: absolute;
+    inset: -22% -30%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 213, 224, 0.6), rgba(0, 178, 188, 0.26) 48%, transparent);
+    pointer-events: none;
+    animation: pip-glow 2.8s ease-in-out infinite;
+  }
+}
+@keyframes pip-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) { .b3d.beckon::before { animation: none; opacity: 0.75; } }
+
 .pip-chat-head { display: flex; align-items: center; gap: 10px; padding-right: 26px; }
 .pip-tourlink {
   margin-left: auto;
@@ -3243,8 +3263,7 @@ html[data-gate] .pip-mute { display: none; }
   position: fixed;
   inset: 0;
   z-index: 945;
-  display: grid;
-  place-items: center;
+  display: flex;
   padding: clamp(16px, 4vw, 48px);
   overflow-y: auto;
   background:
@@ -3253,6 +3272,7 @@ html[data-gate] .pip-mute { display: none; }
 }
 .gate-card {
   width: min(1040px, 100%);
+  margin: auto; /* centres, but a card taller than the screen still scrolls from its top */
   background-color: var(--bg-2);
 }
 .gate-email {
@@ -3262,6 +3282,16 @@ html[data-gate] .pip-mute { display: none; }
 .gate-skip {
   justify-content: center;
   text-align: center;
+}
+/* phones: the whole choice fits on one screen, browser bars included */
+@media (max-width: 640px) {
+  .gate-card { padding: 26px 22px 22px; gap: 22px; border-radius: 22px; }
+  .gate-card .eyebrow { margin-bottom: 12px !important; }
+  .gate-card .login-cta-sub { margin-top: 12px; font-size: 0.95rem; line-height: 1.45; }
+  .gate-card .lc-perks { margin-top: 18px; padding-top: 18px; gap: 9px; }
+  .gate-card .lc-perk-t { display: none; }
+  .gate-card .login-cta-actions { gap: 11px; }
+  .login-cta.gate-card .oauth-btn.lc-btn { height: 52px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
