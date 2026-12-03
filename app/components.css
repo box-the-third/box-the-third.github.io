@@ -2931,6 +2931,11 @@
   animation: pip-pill-in 0.4s var(--ease, ease) both;
   transition: background 0.2s, color 0.2s;
 }
+/* the welcome gate owns the screen: keep the guide controls off its buttons */
+html[data-gate] .pip-askpill,
+html[data-gate] .pip-mute { display: none; }
+/* no room beside the card: the character waits too */
+@media (max-width: 1300px) { html[data-gate] .b3d { visibility: hidden; } }
 .pip-askpill:hover { background: var(--accent); color: var(--on-accent); }
 @keyframes pip-pill-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pip-askpill { animation: none; } }
