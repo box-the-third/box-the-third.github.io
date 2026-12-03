@@ -1,6 +1,9 @@
 /** localStorage key: set once the vault intro has opened (or been skipped). */
 export const VAULT_SEEN = "intro:vault";
 
+/** localStorage key: fastest vault crack, in seconds. */
+export const VAULT_BEST = "intro:vault-best";
+
 /**
  * Inlined in <head> order before paint. First visit to the home page gets the vault;
  * everyone else, and anyone who prefers reduced motion, gets the quick loader.

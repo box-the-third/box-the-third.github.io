@@ -57,7 +57,7 @@ function DoorFace() {
 
       <text className="vt-engrave">
         <textPath href="#vtRing" startOffset="0" textLength="930" lengthAdjust="spacing">
-          ★ NAHIYAN IBN ERSHAD ★ PORTFOLIO ’26 ★ DHAKA
+          ★ NAHIYAN IBN ERSHAD ★ PORTFOLIO ’26
         </textPath>
       </text>
 
@@ -78,7 +78,13 @@ function DoorFace() {
           );
         })}
       </g>
-      <path d="M200 76 l8 -17 h-16 z" fill="#00d5e0" className="vt-pointer" />
+      {/* the game: stop the needle inside the gold zone (angles set by Preloader) */}
+      <g className="vt-game">
+        <circle cx="200" cy="200" r="141" className="vt-track" />
+        <circle cx="200" cy="200" r="141" pathLength={360} className="vt-zone" />
+        <circle cx="200" cy="200" r="141" pathLength={360} className="vt-zone vt-sweet" />
+        <path d="M196 50 h8 v22 l-4 8 l-4 -8 z" className="vt-needle" />
+      </g>
 
       <g className="vt-wheel">
         <circle cx="200" cy="200" r="78" fill="none" stroke="#050b18" strokeOpacity=".6" strokeWidth="15" />
