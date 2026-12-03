@@ -644,6 +644,8 @@ export default function Guide() {
   // character screen position
   const at = pos ?? idle;
   const touring = mode === "nav";
+  // idle and askable: the "Ask me" pill on desktop, a soft glow on phones
+  const beckon = !asking && !open && !nudge && !touring && !bumpScene;
   const curItem = items[ni];
   const talking = open || nudge || (asking && !thinking) || (touring && arrived);
 
@@ -684,7 +686,7 @@ export default function Guide() {
       {/* the 3D character: fixed, walks between spots */}
       {at && (
         <button
-          className={"b3d" + (walking ? " walking" : "")}
+          className={"b3d" + (walking ? " walking" : "") + (beckon ? " beckon" : "")}
           onClick={() => {
             if (touring) return;
             unlockAudio();
@@ -1022,7 +1024,7 @@ export default function Guide() {
           )}
         </AnimatePresence>
 
-        {!asking && !open && !nudge && !touring && !bumpScene && (
+        {beckon && (
           <button className="pip-askpill" style={{ right: size.w + 2 }} onClick={openChat} aria-label="Chat with Temu Bhodbhar">
             💬 Ask me
           </button>

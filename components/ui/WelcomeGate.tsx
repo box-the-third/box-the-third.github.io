@@ -116,7 +116,7 @@ export default function WelcomeGate() {
                   <path d="M6 10.4l2.8 2.8L14 7.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <span>
-                  <b>{p.b}</b> {p.t}
+                  <b>{p.b}</b> <span className="lc-perk-t">{p.t}</span>
                 </span>
               </li>
             ))}
