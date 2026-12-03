@@ -40,9 +40,28 @@ html[data-intro="vault"] .pl-dial { display: none; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 24px;
   animation: plUp 0.6s 0.1s var(--ease) both;
 }
+.pl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.pl-hud { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-dim); }
+.pl-pins { display: flex; gap: 8px; }
+html:not([data-intro="vault"]) .pl-pins { display: none; }
+.pl-pins i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1), background 0.2s, border-color 0.2s, box-shadow 0.3s;
+}
+.pl-pins i.on { background: #ffba08; border-color: #ffba08; transform: scale(1.25); box-shadow: 0 0 14px rgba(255, 186, 8, 0.8); }
+.pl-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 44%, transparent 22%, var(--flash, transparent) 100%);
+}
+.pl[data-phase="load"] { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .pl-row {
   position: relative;
   display: flex;
@@ -265,7 +284,22 @@ html[data-intro="vault"] .pl-foot { text-shadow: 0 2px 18px rgba(3, 7, 18, 0.9);
 }
 .vt-num { font-family: var(--f-chrome), sans-serif; font-size: 15px; fill: #dbe7ff; text-anchor: middle; dominant-baseline: central; }
 .vt-mono { font-family: var(--f-fat), sans-serif; font-size: 24px; fill: #ffba08; text-anchor: middle; dominant-baseline: central; }
-.vt-pointer { filter: drop-shadow(0 0 5px #00d5e0); }
+.vt-track { fill: none; stroke: #050b18; stroke-opacity: 0.8; stroke-width: 13; }
+.vt-zone {
+  fill: none;
+  stroke: #ffba08;
+  stroke-width: 11;
+  stroke-dasharray: var(--zw, 56) 360;
+  transform-origin: 200px 200px;
+  transform: rotate(calc(var(--zone, 150deg) - 90deg - var(--zw, 56) * 0.5deg));
+}
+.vt-sweet {
+  stroke: #fff6d6;
+  stroke-dasharray: var(--sw, 19) 360;
+  transform: rotate(calc(var(--zone, 150deg) - 90deg - var(--sw, 19) * 0.5deg));
+}
+.vt-needle { fill: #00d5e0; stroke: #030812; stroke-width: 2; transform-origin: 200px 200px; transform: rotate(var(--needle, 0deg)); }
+.pl:not([data-phase="load"]) .vt-zone { opacity: 0; transition: opacity 0.3s; }
 .vt-dial, .vt-wheel { transform-origin: 200px 200px; }
 .vt-dial { transform: rotate(var(--dial)); transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .vt-sheen {
