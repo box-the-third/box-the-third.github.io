@@ -84,17 +84,19 @@ create policy "Packages are viewable by everyone"
   using (true);
 
 insert into public.packages (id, service_key, service_name, tier_key, tier_label, price_bdt, cta_label, sort_order) values
-  ('cv_writing_basic',              'cv_writing',           'CV Writing',                  'basic',         'Basic — 1 Page',                          150,   'Get My CV Done',         1),
-  ('cv_writing_standard',           'cv_writing',           'CV Writing',                  'standard',      'Standard — 2 Pages + Cover Letter',       350,   'Get My CV Done',         2),
-  ('cv_writing_premium',            'cv_writing',           'CV Writing',                  'premium',       'Premium — Full Package + LinkedIn',       750,   'Get My CV Done',         3),
+  ('free_counseling_session',       'free_counseling',      'Free Counseling',             'session',       'One-on-one session, study abroad or career plan', 0, 'Book a Free Session', 0),
 
-  ('sop_writing_draft',             'sop_writing',          'University App & SOP',        'draft',         'Draft — 1 revision',                      1500,  'Start My SOP',           4),
-  ('sop_writing_standard',          'sop_writing',          'University App & SOP',        'standard',      'Standard — 3 revisions',                  2500,  'Start My SOP',           5),
-  ('sop_writing_premium',           'sop_writing',          'University App & SOP',        'premium',       'Premium — Unlimited revisions',           4500,  'Start My SOP',           6),
+  ('cv_writing_basic',              'cv_writing',           'CV Writing',                  'basic',         'Basic — 1 Page',                          1224,   'Get My CV Done',         1),
+  ('cv_writing_standard',           'cv_writing',           'CV Writing',                  'standard',      'Standard — 2 Pages + Cover Letter',       2449,   'Get My CV Done',         2),
+  ('cv_writing_premium',            'cv_writing',           'CV Writing',                  'premium',       'Premium — Full Package + LinkedIn',       3673,   'Get My CV Done',         3),
 
-  ('ielts_training_starter',        'ielts_training',       'IELTS Training',              'starter',       'Starter — 4 sessions',                    2000,  'Book a FREE Session today', 7),
-  ('ielts_training_serious',        'ielts_training',       'IELTS Training',              'serious',       'Serious — 10 sessions',                   4000,  'Book a FREE Session today', 8),
-  ('ielts_training_premium',        'ielts_training',       'IELTS Training',              'premium',       'Premium — 20 sessions + mock tests',      7000,  'Book a FREE Session today', 9),
+  ('sop_writing_draft',             'sop_writing',          'University App & SOP',        'draft',         'Draft — 1 revision',                      1224,  'Start My SOP',           4),
+  ('sop_writing_standard',          'sop_writing',          'University App & SOP',        'standard',      'Standard — 3 revisions',                  2449,  'Start My SOP',           5),
+  ('sop_writing_premium',           'sop_writing',          'University App & SOP',        'premium',       'Premium — Unlimited revisions',           4898,  'Start My SOP',           6),
+
+  ('ielts_training_starter',        'ielts_training',       'IELTS Training',              'starter',       'Starter — 4 sessions',                    2449,  'Book a FREE Session today', 7),
+  ('ielts_training_serious',        'ielts_training',       'IELTS Training',              'serious',       'Serious — 10 sessions',                   3673,  'Book a FREE Session today', 8),
+  ('ielts_training_premium',        'ielts_training',       'IELTS Training',              'premium',       'Premium — 20 sessions + mock tests',      7346,  'Book a FREE Session today', 9),
 
   ('digital_literacy_starter',      'digital_literacy',     'Digital Literacy',            'starter',       'Starter — 1 module',                      500,   'Train Your Team',        10),
   ('digital_literacy_standard',     'digital_literacy',     'Digital Literacy',            'standard',      'Standard — 3 modules',                    1250,  'Train Your Team',        11),
@@ -102,19 +104,24 @@ insert into public.packages (id, service_key, service_name, tier_key, tier_label
 
   ('portfolio_website_basic',       'portfolio_website',    'Portfolio Website',           'basic',         'Basic — 3 pages',                         79584,  'Build My Site',          13),
   ('portfolio_website_standard',    'portfolio_website',    'Portfolio Website',           'standard',      'Standard — 5 pages + blog',               97950,  'Build My Site',          14),
-  ('portfolio_website_premium',     'portfolio_website',    'Portfolio Website',           'premium',       'Premium — Full site + SEO + unlimited revisions (lifetime service)', 146803, 'Build My Site',          15),
+  ('portfolio_website_premium',     'portfolio_website',    'Portfolio Website',           'premium',       'Premium — Full site + SEO + unlimited revisions (lifetime service)', 146925, 'Build My Site',          15),
 
-  ('content_strategy_strategy',     'content_strategy',     'Content Strategy & Creation', 'strategy',      'Strategy — Roadmap only',                 3600,  'Grow My Brand',          16),
-  ('content_strategy_production',   'content_strategy',     'Content Strategy & Creation', 'production',    'Production — 4 pieces/month',             7200,  'Grow My Brand',          17),
-  ('content_strategy_full_campaign','content_strategy',     'Content Strategy & Creation', 'full_campaign', 'Full Campaign — Strategy + Production',   15000, 'Grow My Brand',          18),
+  ('content_strategy_strategy',     'content_strategy',     'Content Strategy & Creation', 'strategy',      'Strategy — Roadmap only',                 3673,  'Grow My Brand',          16),
+  ('content_strategy_production',   'content_strategy',     'Content Strategy & Creation', 'production',    'Production — 4 pieces/month',             7346,  'Grow My Brand',          17),
+  ('content_strategy_full_campaign','content_strategy',     'Content Strategy & Creation', 'full_campaign', 'Full Campaign — Strategy + Production',   14692, 'Grow My Brand',          18),
 
-  ('digital_cards_basic',           'digital_cards',        'Digital Business Cards',      'basic',         'Basic — QR Card',                         500,   'Get My Card',            19),
-  ('digital_cards_standard',        'digital_cards',        'Digital Business Cards',      'standard',      'Standard — NFC + Microsite',              1200,  'Get My Card',            20),
-  ('digital_cards_premium',         'digital_cards',        'Digital Business Cards',      'premium',       'Premium — Full Profile + Analytics',      2500,  'Get My Card',            21),
+  ('digital_cards_basic',           'digital_cards',        'Digital Business Cards',      'basic',         'Basic — QR Card',                         1224,   'Get My Card',            19),
+  ('digital_cards_standard',        'digital_cards',        'Digital Business Cards',      'standard',      'Standard — NFC + Microsite',              2449,  'Get My Card',            20),
+  ('digital_cards_premium',         'digital_cards',        'Digital Business Cards',      'premium',       'Premium — Full Profile + Analytics',      3673,  'Get My Card',            21),
 
-  ('partnership_outreach_startup',    'partnership_outreach', 'Partnership Outreach',      'startup',       'Startup — 50 leads',                      5000,  'Generate Leads Today',   22),
-  ('partnership_outreach_growth',     'partnership_outreach', 'Partnership Outreach',      'growth',        'Growth — 150 leads',                      12000, 'Generate Leads Today',   23),
-  ('partnership_outreach_enterprise', 'partnership_outreach', 'Partnership Outreach',      'enterprise',    'Enterprise — 500+ leads',                 30000, 'Generate Leads Today',   24)
+  ('partnership_outreach_startup',    'partnership_outreach', 'Partnership Outreach',      'startup',       'Startup — 50 leads',                      4898,  'Generate Leads Today',   22),
+  ('partnership_outreach_growth',     'partnership_outreach', 'Partnership Outreach',      'growth',        'Growth — 150 leads',                      12244, 'Generate Leads Today',   23),
+  ('partnership_outreach_enterprise', 'partnership_outreach', 'Partnership Outreach',      'enterprise',    'Enterprise — 500+ leads',                 30609, 'Generate Leads Today',   24),
+
+  -- Online Presence add-ons (also in services-online-presence.sql)
+  ('seo_setup',                     'seo',                  'SEO',                         'setup',         'Setup, technical + on-page SEO',          18366, 'Rank My Site',           25),
+  ('aeo_setup',                     'aeo',                  'AEO',                         'setup',         'Setup, FAQ content + structured data',    12244, 'Make Me the Answer',     26),
+  ('geo_setup',                     'geo',                  'GEO',                         'setup',         'Setup, AI-ready content + schema',        18366, 'Get Me Cited',           27)
 on conflict (id) do update set
   service_key  = excluded.service_key,
   service_name = excluded.service_name,

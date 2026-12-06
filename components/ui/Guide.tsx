@@ -58,7 +58,7 @@ const STEPS: Step[] = [
   },
   {
     target: "#services",
-    text: "Open any service to see how to do it yourself, why to hire me, and prices. Look for the “Try the Agent” button!",
+    text: "Two groups: Online Presence and Career & Study Abroad. Open any service for how to do it yourself, why to hire me, and prices in USD (or your currency). Look for the “Try the Agent” button!",
   },
   {
     text: "Psst, there's an Agent Studio too: 10 free AI helpers for CVs, SOPs, invoices and more.",
@@ -73,10 +73,10 @@ const STEPS: Step[] = [
 // Nav tour (wide screens): what visitors find behind each nav item.
 type NavDef = { key: string; label: string; sel: string; text: string; go?: { label: string; href?: string; hash?: string; click?: boolean } };
 const NAV_DEFS: NavDef[] = [
-  { key: "work", label: "Work", sel: '.nav-links a[href$="#work"]', text: "Everything I've made: brand identities, websites and UGC videos. Filter by client work or personal work to find what fits you.", go: { label: "Take me there", hash: "#work" } },
+  { key: "work", label: "Work", sel: '.nav-links a[href$="#work"]', text: "Everything I've made: brand identities, websites and UGC videos. Client websites first, grouped by what they do, then my personal videos, reels and design.", go: { label: "Take me there", hash: "#work" } },
   { key: "studio", label: "Studio", sel: '.nav-links a[href="/studio/"]', text: "My Agent Studio: 10 free AI helpers that write CVs, SOPs and outreach emails, make invoices and more. Your work saves on this device.", go: { label: "Open the Studio", href: "/studio/" } },
   { key: "about", label: "About", sel: '.nav-links a[href$="#about"]', text: "Who I am, the skills I bring and the places I've worked.", go: { label: "Take me there", hash: "#about" } },
-  { key: "services", label: "Services", sel: '.nav-links a[href$="#services"]', text: "Every service laid out: how to do it yourself, why to hire me, and prices in your currency. Open one and add a plan to your cart.", go: { label: "Take me there", hash: "#services" } },
+  { key: "services", label: "Services", sel: '.nav-links a[href$="#services"]', text: "Online Presence and Career & Study Abroad, each service laid out: how to do it yourself, why to hire me, and prices in USD or your currency. Open one and add a plan to your cart.", go: { label: "Take me there", hash: "#services" } },
   { key: "ielts", label: "Free IELTS", sel: '.nav-links a[href$="#offer"]', text: "Your first 3 IELTS classes are free. Book a time in about 5 minutes and get a personalised plan.", go: { label: "Take me there", hash: "#offer" } },
   { key: "contact", label: "Contact", sel: '.nav-links a[href$="#contact"]', text: "Got a project or a question? Message me here. The first consultation is always free.", go: { label: "Take me there", hash: "#contact" } },
   { key: "account", label: "Account", sel: ".nav-cta, .nav-account", text: "Create a free account to track your orders, consultations and free revisions in one place.", },

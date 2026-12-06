@@ -11,7 +11,11 @@
 //  • Design   : set kind "design" and point `cover` at an image in
 //               /public/assets. Opens in a lightbox.
 //
-//  The grid is masonry, so each photo keeps its natural ratio.
+//  • Web      : set kind "web", `link` to the live site, a 1280x800
+//               screenshot as `cover`, and a `sector`. Client sites are
+//               grouped by sector, in the order of `sectors` below.
+//
+//  Every tile is cropped to the same shape, so any image ratio works.
 // ═══════════════════════════════════════════════════════════════
 
 export type WorkCategory = "youtube" | "instagram" | "design" | "web";
@@ -34,7 +38,19 @@ export interface WorkItem {
   cover?: string;
   // optional external link for a design piece (Behance, Dribbble, live site)
   link?: string;
+  // web: which group it is listed under in Client Work
+  sector?: Sector;
 }
+
+export type Sector = "business" | "product" | "commerce" | "personal";
+
+/** Client Work groups, in display order. */
+export const sectors: { id: Sector; label: string; blurb: string }[] = [
+  { id: "business", label: "Business & brand", blurb: "Sites that sell a business" },
+  { id: "product", label: "Products & SaaS", blurb: "Apps people log in to" },
+  { id: "commerce", label: "E-commerce", blurb: "Storefronts" },
+  { id: "personal", label: "Personal brands", blurb: "Portfolios for people" },
+];
 
 export const categories: { id: WorkCategory | "all"; label: string }[] = [
   { id: "all", label: "All Work" },
@@ -72,6 +88,7 @@ export const work: WorkItem[] = [
   {
     id: "web-acousticbakery",
     kind: "web",
+    sector: "business",
     title: "Acoustic Bakery",
     meta: "Bakery & Pâtisserie, Riyadh",
     year: "2026",
@@ -83,6 +100,7 @@ export const work: WorkItem[] = [
   {
     id: "web-alhainai",
     kind: "web",
+    sector: "product",
     title: "Alhain AI",
     meta: "AI Platform, Frontend",
     year: "2025",
@@ -94,6 +112,7 @@ export const work: WorkItem[] = [
   {
     id: "web-msw",
     kind: "web",
+    sector: "business",
     title: "My Saudi Wellness",
     meta: "Corporate Wellness, Web",
     year: "2025",
@@ -105,6 +124,7 @@ export const work: WorkItem[] = [
   {
     id: "web-white",
     kind: "web",
+    sector: "commerce",
     title: "White",
     meta: "E-commerce, 3D",
     year: "2025",
@@ -115,6 +135,7 @@ export const work: WorkItem[] = [
   {
     id: "web-northstar",
     kind: "web",
+    sector: "product",
     title: "Northstar",
     meta: "Investment App, PWA",
     year: "2025",
@@ -125,6 +146,7 @@ export const work: WorkItem[] = [
   {
     id: "web-ibdafarida",
     kind: "web",
+    sector: "business",
     title: "Ibda Farida",
     meta: "Contracting Site, Arabic RTL",
     year: "2025",
@@ -135,6 +157,7 @@ export const work: WorkItem[] = [
   {
     id: "web-fawtara",
     kind: "web",
+    sector: "product",
     title: "Fawtara",
     meta: "SaaS, Invoicing",
     year: "2025",
@@ -145,6 +168,7 @@ export const work: WorkItem[] = [
   {
     id: "web-farzana",
     kind: "web",
+    sector: "personal",
     title: "Farzana Sultana",
     meta: "Consultant Portfolio",
     year: "2025",
@@ -155,6 +179,7 @@ export const work: WorkItem[] = [
   {
     id: "web-nowfelnation",
     kind: "web",
+    sector: "personal",
     title: "NowfelNation",
     meta: "AI Consulting, Web",
     year: "2025",
@@ -165,6 +190,7 @@ export const work: WorkItem[] = [
   {
     id: "web-ecommerce",
     kind: "web",
+    sector: "commerce",
     title: "eCommerce Frontend",
     meta: "Storefront UI",
     year: "2024",
@@ -175,6 +201,7 @@ export const work: WorkItem[] = [
   {
     id: "web-takerinc",
     kind: "web",
+    sector: "business",
     title: "Taker Inc",
     meta: "Brand Site",
     year: "2024",
@@ -185,6 +212,7 @@ export const work: WorkItem[] = [
   {
     id: "web-superdrib",
     kind: "web",
+    sector: "product",
     title: "SuperDrib",
     meta: "Web App",
     year: "2024",

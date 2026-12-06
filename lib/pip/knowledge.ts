@@ -6,7 +6,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { site } from "@/content/site";
-import { services, formatPrice, minTier } from "@/content/services";
+import { services, serviceGroups, formatPrice, minTier } from "@/content/services";
 import { faqs } from "@/content/faq";
 import { courses } from "@/content/courses";
 
@@ -25,7 +25,7 @@ interface Intent {
 }
 
 const faq = (startsWith: string) => faqs.find((f) => f.q.startsWith(startsWith))?.a ?? "";
-const bdt = (n: number) => formatPrice(n, "BDT");
+const usd = (n: number) => formatPrice(n, "USD");
 const emailLink: PipLink = { label: site.email, href: `mailto:${site.email}` };
 /** wa.me chat link to Nahiyan's WhatsApp, optionally with a prefilled message. */
 const whatsappLink = (message = ""): PipLink => ({
@@ -38,10 +38,14 @@ const SERVICE_KEYS: Record<string, string[]> = {
   cv_writing: ["cv", "cvs", "resume", "resumes", "cover letter", "ats", "linkedin"],
   sop_writing: ["sop", "sops", "statement of purpose", "personal statement", "essay", "motivation letter"],
   ielts_training: ["ielts", "band", "band score", "speaking", "listening", "english test"],
-  content_strategy: ["content", "ugc", "brand", "branding", "video", "videos", "videography", "seo", "editing", "social media", "marketing"],
+  content_strategy: ["content", "ugc", "brand", "branding", "video", "videos", "videography", "editing", "social media", "marketing"],
+  seo: ["seo", "search engine", "google ranking", "rank on google", "ranking", "search console"],
+  aeo: ["aeo", "answer engine", "featured snippet", "snippets", "voice search", "faq schema"],
+  geo: ["geo", "generative engine", "chatgpt", "perplexity", "gemini", "ai search", "ai answers", "llm"],
+  business_card: ["business card", "business cards", "team cards", "company card"],
   portfolio_website: ["website", "websites", "web", "portfolio website", "landing page", "web development"],
-  digital_literacy: ["training", "train", "team", "workshop", "digital literacy", "automation training", "ai training"],
-  digital_cards: ["card", "cards", "nfc", "business card", "qr", "digital card"],
+  digital_cards: ["card", "cards", "nfc", "qr", "digital card"],
+  free_counseling: ["counseling", "counselling", "counselor", "free session", "consultation", "free consultation", "study abroad advice", "career advice"],
   partnership_outreach: ["leads", "lead", "outreach", "lead generation", "pipeline", "prospects", "b2b"],
 };
 
@@ -51,9 +55,10 @@ const serviceIntents: Intent[] = services.map((s) => ({
   answer: () => ({
     text:
       `${s.verb}: ${s.blurb} ` +
-      `Plans: ${s.tiers.map((t) => `${t.label} ${bdt(t.bdt)}`).join(" · ")}.` +
+      (s.addon ? "It's an add-on to the website, priced on top of Website Basic. " : "") +
+      `Plans: ${s.tiers.map((t) => `${t.label} ${t.bdt === 0 ? "(free)" : `${s.addon ? "+" : ""}${usd(t.bdt)}`}`).join(" · ")}.` +
       (s.id === "ielts_training" ? " Your first 3 classes are free." : "") +
-      " You can switch prices to SAR or USD in the Services section.",
+      " Prices are in USD, and the currency button in Services converts them at today's rate.",
     links: [{ label: "See it in Services", href: "/#services" }],
   }),
 }));
@@ -94,14 +99,14 @@ const intents: Intent[] = [
   {
     keys: ["services", "service", "offer", "offers", "provide", "what do you do", "what do you offer"],
     answer: () => ({
-      text: `Here's everything on offer: ${services.map((s) => s.verb).join(", ")}. Open any service to see how to do it yourself, why to hire Nahiyan, and the prices.`,
+      text: `Services come in two groups. ${serviceGroups.map((g) => `${g.title}: ${g.items.map((s) => s.verb).join(", ")}`).join(". ")}. Open any service to see how to do it yourself, why to hire Nahiyan, and the prices.`,
       links: [{ label: "Browse Services", href: "/#services" }],
     }),
   },
   {
     keys: ["price", "prices", "pricing", "cost", "costs", "how much", "fee", "fees", "rate", "rates", "charge", "cheap", "budget", "expensive"],
     answer: () => ({
-      text: `Starting prices: ${services.map((s) => `${s.verb.replace(/^\w+ your /i, "")} from ${bdt(minTier(s.tiers))}`).join(", ")}. Ask me about one service for the full plans.`,
+      text: `Starting prices in USD: ${services.map((s) => `${s.verb.replace(/^\w+ your /i, "")} ${minTier(s.tiers) === 0 ? "(free)" : `${s.addon ? "+" : "from "}${usd(minTier(s.tiers))}`}`).join(", ")}. Online Presence add-ons are priced on top of Website Basic. Ask me about one service for the full plans.`,
       links: [{ label: "See all prices", href: "/#services" }],
     }),
   },
@@ -122,7 +127,7 @@ const intents: Intent[] = [
   {
     keys: ["work", "portfolio", "projects", "project", "clients", "examples", "samples", "case study", "case studies"],
     answer: () => ({
-      text: "The Work section shows brand identities, websites and UGC videos. Filter by client work or personal work to find what fits you.",
+      text: "The Work section shows brand identities, websites and UGC videos. Client websites come first, grouped by what they do, then personal work: videos, reels and design.",
       links: [{ label: "See the Work", href: "/#work" }],
     }),
   },
@@ -190,8 +195,11 @@ const intents: Intent[] = [
     answer: () => ({ text: faq("How will the customer discover") }),
   },
   {
-    keys: ["currency", "sar", "usd", "dollar", "dollars", "riyal", "taka", "bdt"],
-    answer: () => ({ text: "Prices are set in BDT, and the Services section can show them in SAR or USD too." }),
+    keys: ["currency", "sar", "usd", "dollar", "dollars", "riyal", "taka", "bdt", "aed", "dirham", "pound", "gbp", "euro", "eur", "cad", "aud", "exchange rate"],
+    answer: () => ({
+      text: "Prices are in USD. Use the currency button next to any price in Services to see them in BDT, SAR, AED, GBP, EUR, CAD or AUD at today's exchange rate.",
+      links: [{ label: "See prices", href: "/#services" }],
+    }),
   },
 ];
 
