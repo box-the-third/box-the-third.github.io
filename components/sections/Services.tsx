@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  services,
-  currencies,
-  formatPrice,
-  CurrencyCode,
-} from "@/content/services";
+import { serviceGroups, services, tierBdt, type Service } from "@/content/services";
+import { money, useFx } from "@/lib/fx";
+import CurrencyPicker from "@/components/ui/CurrencyPicker";
 import { cn } from "@/lib/utils";
 import { getSupabase } from "@/lib/supabase";
 import { addToCart, readPending } from "@/lib/cart";
@@ -19,8 +16,9 @@ import { sfxTransform, unlockAudio } from "@/lib/sfx";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-// Which Studio agent supports each service (none for IELTS / Digital Literacy).
+// Which Studio agent supports each service.
 const STUDIO_AGENT: Record<string, { hash: string; label: string }> = {
+  business_card: { hash: "cards", label: "Photo Cards" },
   cv_writing: { hash: "cv", label: "CV Agent" },
   sop_writing: { hash: "sop", label: "SOP Agent" },
   partnership_outreach: { hash: "outreach", label: "Outreach Agent" },
@@ -31,8 +29,8 @@ const STUDIO_AGENT: Record<string, { hash: string; label: string }> = {
 
 export default function Services() {
   const [openId, setOpenId] = useState<string | null>(services[0].id);
-  const [pricingId, setPricingId] = useState<string | null>(null);
-  const [cur, setCur] = useState<CurrencyCode>("BDT");
+  const { code, rates } = useFx();
+  const price = (bdt: number) => money(bdt, code, rates);
   const [added, setAdded] = useState<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; kind: "ok" | "err" } | null>(null);
@@ -43,7 +41,6 @@ export default function Services() {
     unlockAudio();
     sfxTransform(openId === id ? "close" : "open");
     setOpenId((prev) => (prev === id ? null : id));
-    setPricingId(null); // pricing always starts collapsed on a fresh open
   };
 
   // Seed the "added" ticks from the visitor's existing cart (if signed in).
@@ -115,170 +112,48 @@ export default function Services() {
           </div>
         </div>
 
-        <div className="svc-list">
-          {services.map((s, i) => {
-            const open = openId === s.id;
-            const showPrice = pricingId === s.id;
-            return (
-              <Reveal key={s.id} delay={Math.min(i, 5) * 0.04}>
-                <article className={cn("svc-panel", open && "open", s.featured && "featured")}>
-                  <button
-                    className="svc-panel-head"
-                    onClick={() => toggle(s.id)}
-                    aria-expanded={open}
-                  >
-                    <span className="svc-index">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="svc-icon">
-                      <ServiceIcon name={s.icon} size={26} />
-                    </span>
-                    <span className="svc-headtext">
-                      <span className="svc-verb">
-                        {s.verb}
-                        {s.badge && <em className="svc-badge">{s.badge}</em>}
-                      </span>
-                      <span className="svc-teaser">{s.teaser}</span>
-                    </span>
-                    <span className="svc-toggle" aria-hidden>
-                      <span />
-                      <span />
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        className="svc-body-wrap"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.45, ease: easeOut }}
-                        style={{ overflow: "hidden" }}
-                      >
-                        <div
-                          className="svc-body"
-                          onMouseMove={(e) => {
-                            const r = e.currentTarget.getBoundingClientRect();
-                            e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-                            e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-                          }}
-                        >
-                          <span className="svc-glow" aria-hidden />
-                          <p className="svc-blurb">{s.blurb}</p>
-
-                          {STUDIO_AGENT[s.id] && (
-                            <a
-                              className="svc-agent-link"
-                              href={`/studio/#${STUDIO_AGENT[s.id].hash}`}
-                              title={`Open the ${STUDIO_AGENT[s.id].label} in Agent Studio`}
-                            >
-                              Try the {STUDIO_AGENT[s.id].label}
-                              <span aria-hidden>→</span>
-                            </a>
-                          )}
-
-                          <div className="svc-cols">
-                            <div className="svc-block">
-                              <div className="svc-block-label">
-                                <span className="svc-step-n">01</span> Do it yourself
-                              </div>
-                              <ol className="svc-steps">
-                                {s.diy.map((d, idx) => (
-                                  <li key={idx}>{d}</li>
-                                ))}
-                              </ol>
-                            </div>
-                            <div className="svc-block">
-                              <div className="svc-block-label">
-                                <span className="svc-step-n">02</span> Why work with me
-                              </div>
-                              <ul className="svc-why">
-                                {s.why.map((w, idx) => (
-                                  <li key={idx}>{w}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-
-                          <div className="svc-pricing">
-                            <button
-                              className={cn("svc-price-btn", showPrice && "active")}
-                              onClick={() => setPricingId(showPrice ? null : s.id)}
-                              aria-expanded={showPrice}
-                            >
-                              <span className="svc-step-n">03</span>
-                              {showPrice ? "Hide pricing" : "See pricing"}
-                              <span className={cn("svc-caret", showPrice && "up")}>▾</span>
-                            </button>
-
-                            <AnimatePresence initial={false}>
-                              {showPrice && (
-                                <motion.div
-                                  className="svc-price-reveal"
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.4, ease: easeOut }}
-                                  style={{ overflow: "hidden" }}
-                                >
-                                  <div className="svc-price-inner">
-                                    <div className="svc-cur" role="group" aria-label="Currency">
-                                      {(Object.keys(currencies) as CurrencyCode[]).map((c) => (
-                                        <button
-                                          key={c}
-                                          className={cn(cur === c && "active")}
-                                          onClick={() => setCur(c)}
-                                        >
-                                          {c} {currencies[c].symbol}
-                                        </button>
-                                      ))}
-                                    </div>
-                                    <div className="svc-tiers2">
-                                      {s.tiers.map((t) => {
-                                        const isAdded = added.has(t.id);
-                                        return (
-                                          <div className="svc-tier" key={t.id}>
-                                            <span className="svc-tier-label">{t.label}</span>
-                                            <span className="svc-tier-right">
-                                              <span className="svc-tier-price">
-                                                {formatPrice(t.bdt, cur)}
-                                              </span>
-                                              <button
-                                                className={cn("svc-add", isAdded && "added")}
-                                                onClick={() => handleAdd(t.id)}
-                                                disabled={busyId === t.id}
-                                                aria-label={
-                                                  isAdded
-                                                    ? `${t.label} added to cart`
-                                                    : `Add ${t.label} to cart`
-                                                }
-                                                title={isAdded ? "In your cart" : "Add to cart"}
-                                              >
-                                                {isAdded ? "✓" : "+"}
-                                              </button>
-                                            </span>
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                    <p className="svc-cart-note">
-                                      Added plans land in your{" "}
-                                      <a href="/dashboard/">dashboard cart</a>, where you
-                                      can send {s.cta.toLowerCase().startsWith("book") ? "your booking" : "your request"}.
-                                    </p>
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </article>
+        {serviceGroups.map((g, gi) => {
+          const base = g.baseTier ? tierBdt(g.baseTier) : 0;
+          const from = Math.min(
+            ...g.items.filter((s) => !s.addon).flatMap((s) => s.tiers.map((t) => t.bdt)).filter((b) => b > 0)
+          );
+          return (
+            <div className="svc-group" key={g.id} id={`services-${g.id}`}>
+              <Reveal>
+                <header className="svc-group-head">
+                  <span className="svc-group-n">{String(gi + 1).padStart(2, "0")}</span>
+                  <div className="svc-group-text">
+                    <h3 className="svc-group-title">{g.title}</h3>
+                    <p className="svc-group-kicker">{g.kicker}</p>
+                  </div>
+                  <div className="svc-group-from">
+                    <small>{base ? "Website from" : "From"}</small>
+                    <b>{price(from)}</b>
+                    {base > 0 && <small>+ add-ons below</small>}
+                  </div>
+                </header>
               </Reveal>
-            );
-          })}
-        </div>
+
+              <div className="svc-list">
+                {g.items.map((s, i) => (
+                  <Reveal key={s.id} delay={Math.min(i, 5) * 0.04}>
+                    <ServicePanel
+                      s={s}
+                      n={i + 1}
+                      open={openId === s.id}
+                      onToggle={() => toggle(s.id)}
+                      price={price}
+                      base={s.addon ? base : 0}
+                      added={added}
+                      busyId={busyId}
+                      onAdd={handleAdd}
+                    />
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Study abroad band */}
@@ -315,5 +190,164 @@ export default function Services() {
         )}
       </AnimatePresence>
     </section>
+  );
+}
+
+function ServicePanel({
+  s,
+  n,
+  open,
+  onToggle,
+  price,
+  base,
+  added,
+  busyId,
+  onAdd,
+}: {
+  s: Service;
+  n: number;
+  open: boolean;
+  onToggle: () => void;
+  price: (bdt: number) => string;
+  /** Website Basic price, for add-ons */
+  base: number;
+  added: Set<string>;
+  busyId: string | null;
+  onAdd: (id: string) => void;
+}) {
+  const plus = s.addon ? "+" : "";
+  const lowest = Math.min(...s.tiers.map((t) => t.bdt));
+  return (
+    <article className={cn("svc-panel", open && "open", s.featured && "featured")}>
+      <button className="svc-panel-head" onClick={onToggle} aria-expanded={open}>
+        <span className="svc-index">{String(n).padStart(2, "0")}</span>
+        <span className="svc-icon">
+          <ServiceIcon name={s.icon} size={26} />
+        </span>
+        <span className="svc-headtext">
+          <span className="svc-verb">
+            {s.verb}
+            {s.addon && <em className="svc-addon-chip">Add-on</em>}
+            {s.badge && <em className="svc-badge">{s.badge}</em>}
+          </span>
+          <span className="svc-teaser">{s.teaser}</span>
+        </span>
+        <span className="svc-from">
+          {lowest > 0 && s.tiers.length > 1 ? "from " : ""}
+          {lowest > 0 && plus}
+          {price(lowest)}
+        </span>
+        <span className="svc-toggle" aria-hidden>
+          <span />
+          <span />
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            className="svc-body-wrap"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.45, ease: easeOut }}
+            style={{ overflow: "hidden" }}
+          >
+            <div
+              className="svc-body"
+              onMouseMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+              }}
+            >
+              <span className="svc-glow" aria-hidden />
+              <p className="svc-blurb">{s.blurb}</p>
+
+              {STUDIO_AGENT[s.id] && (
+                <a
+                  className="svc-agent-link"
+                  href={`/studio/#${STUDIO_AGENT[s.id].hash}`}
+                  title={`Open the ${STUDIO_AGENT[s.id].label} in Agent Studio`}
+                >
+                  Try the {STUDIO_AGENT[s.id].label}
+                  <span aria-hidden>→</span>
+                </a>
+              )}
+
+              <div className="svc-cols">
+                <div className="svc-block">
+                  <div className="svc-block-label">
+                    <span className="svc-step-n">01</span> Do it yourself
+                  </div>
+                  <ol className="svc-steps">
+                    {s.diy.map((d, idx) => (
+                      <li key={idx}>{d}</li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="svc-block">
+                  <div className="svc-block-label">
+                    <span className="svc-step-n">02</span> Why work with me
+                  </div>
+                  <ul className="svc-why">
+                    {s.why.map((w, idx) => (
+                      <li key={idx}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="svc-pricing">
+                <div className="svc-price-head">
+                  <div className="svc-block-label">
+                    <span className="svc-step-n">03</span> Pricing
+                  </div>
+                  <CurrencyPicker />
+                </div>
+                {s.addon && base > 0 && (
+                  <p className="svc-addon-note">
+                    Added on top of Website Basic ({price(base)}).
+                  </p>
+                )}
+                <div className="svc-tiers2">
+                  {s.tiers.map((t) => {
+                    const isAdded = added.has(t.id);
+                    const [name, ...rest] = t.label.split(", ");
+                    return (
+                      <div className="svc-tier" key={t.id}>
+                        <span className="svc-tier-label">
+                          <b>{name}</b>
+                          {rest.length > 0 && <span>{rest.join(", ")}</span>}
+                        </span>
+                        <span className="svc-tier-right">
+                          <span className="svc-tier-price">
+                            {plus}
+                            {price(t.bdt)}
+                          </span>
+                          <button
+                            className={cn("svc-add", isAdded && "added")}
+                            onClick={() => onAdd(t.id)}
+                            disabled={busyId === t.id}
+                            aria-label={isAdded ? `${s.verb} ${t.label} added to cart` : `Add ${s.verb} ${t.label} to cart`}
+                            title={isAdded ? "In your cart" : "Add to cart"}
+                          >
+                            {isAdded ? "✓" : "+"}
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="svc-cart-note">
+                  Added plans land in your <a href="/dashboard/">dashboard cart</a>, where you can send{" "}
+                  {s.cta.toLowerCase().startsWith("book") ? "your booking" : "your request"}.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </article>
   );
 }

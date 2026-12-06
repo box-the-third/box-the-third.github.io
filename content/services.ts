@@ -2,11 +2,19 @@
 //  Services — presented as a buyer's journey.
 //  Each service walks the visitor through:
 //    ① how to do it yourself   ② why work with me   ③ pricing
-//  Prices are stored in BDT; the UI converts on the fly.
+//  Services sit in two groups: Online Presence (a website plus add-ons priced
+//  on top of Website Basic) and Career & Study Abroad.
+//  Prices are set in whole US dollars, in tens (usd(30) = $30). They are stored in
+//  BDT at BDT_PER_USD to match packages.price_bdt in Supabase; change both together.
+//  lib/fx.ts converts to other currencies at the live rate, rounded to tens.
 //  Each tier `id` matches a row in the Supabase `packages` table so it
 //  can be added to the cart (the `selections` table) from the site.
 //  Copy is kept em-dash free, in Nahiyan's own voice.
 // ═══════════════════════════════════════════════════════════════
+
+/** The site's fixed taka-to-dollar rate: USD prices are set with it. */
+export const BDT_PER_USD = 122.4375;
+const usd = (n: number) => Math.round(n * BDT_PER_USD);
 
 export const currencies = {
   BDT: { symbol: "৳", rate: 1 },
@@ -24,7 +32,11 @@ export type IconKey =
   | "web"
   | "skills"
   | "card"
-  | "leads";
+  | "leads"
+  | "seo"
+  | "aeo"
+  | "geo"
+  | "talk";
 
 export interface Tier {
   id: string; // matches packages.id in Supabase
@@ -44,9 +56,20 @@ export interface Service {
   diy: string[]; // "Do it yourself" steps
   why: string[]; // "Why work with me" points
   tiers: Tier[];
+  /** Priced as an addition to the group's base (Website Basic). */
+  addon?: boolean;
 }
 
-export const services: Service[] = [
+export interface ServiceGroup {
+  id: "online" | "career";
+  title: string;
+  kicker: string;
+  /** tier the add-ons build on, e.g. Website Basic */
+  baseTier?: string;
+  items: Service[];
+}
+
+const all: Service[] = [
   {
     id: "cv_writing",
     verb: "Craft your CV",
@@ -68,9 +91,9 @@ export const services: Service[] = [
       "I use the keywords recruiters look for and the metrics that make you stand out.",
     ],
     tiers: [
-      { id: "cv_writing_basic", label: "Basic, 1 Page", bdt: 150 },
-      { id: "cv_writing_standard", label: "Standard, 2 Pages + Cover Letter", bdt: 350 },
-      { id: "cv_writing_premium", label: "Premium, Full Package + LinkedIn", bdt: 750 },
+      { id: "cv_writing_basic", label: "Basic, 1 Page", bdt: usd(10) },
+      { id: "cv_writing_standard", label: "Standard, 2 Pages + Cover Letter", bdt: usd(20) },
+      { id: "cv_writing_premium", label: "Premium, Full Package + LinkedIn", bdt: usd(30) },
     ],
   },
   {
@@ -92,9 +115,9 @@ export const services: Service[] = [
       "Unlimited revisions on the premium tier means we polish until it lands.",
     ],
     tiers: [
-      { id: "sop_writing_draft", label: "Draft, 1 revision", bdt: 1500 },
-      { id: "sop_writing_standard", label: "Standard, 3 revisions", bdt: 2500 },
-      { id: "sop_writing_premium", label: "Premium, Unlimited revisions", bdt: 4500 },
+      { id: "sop_writing_draft", label: "Draft, 1 revision", bdt: usd(10) },
+      { id: "sop_writing_standard", label: "Standard, 3 revisions", bdt: usd(20) },
+      { id: "sop_writing_premium", label: "Premium, Unlimited revisions", bdt: usd(40) },
     ],
   },
   {
@@ -116,9 +139,9 @@ export const services: Service[] = [
       "Speaking and listening improve quickly with the right coaching, and I focus there first.",
     ],
     tiers: [
-      { id: "ielts_training_starter", label: "Starter, 4 sessions", bdt: 2000 },
-      { id: "ielts_training_serious", label: "Serious, 10 sessions", bdt: 4000 },
-      { id: "ielts_training_premium", label: "Premium, 20 sessions + mock tests", bdt: 7000 },
+      { id: "ielts_training_starter", label: "Starter, 4 sessions", bdt: usd(20) },
+      { id: "ielts_training_serious", label: "Serious, 10 sessions", bdt: usd(30) },
+      { id: "ielts_training_premium", label: "Premium, 20 sessions + mock tests", bdt: usd(60) },
     ],
   },
   {
@@ -140,9 +163,9 @@ export const services: Service[] = [
       "You get strategy and production in one place, from concept to posted asset.",
     ],
     tiers: [
-      { id: "content_strategy_strategy", label: "Strategy, Roadmap only", bdt: 3600 },
-      { id: "content_strategy_production", label: "Production, 4 pieces per month", bdt: 7200 },
-      { id: "content_strategy_full_campaign", label: "Full Campaign, Strategy + Production", bdt: 15000 },
+      { id: "content_strategy_strategy", label: "Strategy, Roadmap only", bdt: usd(30) },
+      { id: "content_strategy_production", label: "Production, 4 pieces per month", bdt: usd(60) },
+      { id: "content_strategy_full_campaign", label: "Full Campaign, Strategy + Production", bdt: usd(120) },
     ],
   },
   {
@@ -164,34 +187,9 @@ export const services: Service[] = [
       "This very site, and 10+ others in my work, are proof of the standard you get.",
     ],
     tiers: [
-      // Priced in USD ($650 / $800 / $1,199) at the site's 122.4375 BDT rate.
-      { id: "portfolio_website_basic", label: "Basic, 3 pages", bdt: 79584 },
-      { id: "portfolio_website_standard", label: "Standard, 5 pages + blog", bdt: 97950 },
-      { id: "portfolio_website_premium", label: "Premium, Full site + SEO + unlimited revisions (lifetime service)", bdt: 146803 },
-    ],
-  },
-  {
-    id: "digital_literacy",
-    verb: "Level up your team",
-    teaser: "Hands-on training in AI, automation and modern marketing.",
-    blurb:
-      "Practical modules on the tools your team already pays for, so the skills actually stick.",
-    icon: "skills",
-    cta: "Train my team",
-    diy: [
-      "Pick one tool your team uses daily and go deep before adding anything new.",
-      "Practice on real tasks, not tutorials, so the skill sticks the first time.",
-      "Document the workflow so the whole team can repeat it without you.",
-    ],
-    why: [
-      "I build automated workflows and CRM systems for real businesses, not slideware.",
-      "Every module is tailored to your team and the exact tools you already use.",
-      "You leave with systems you can run yourself, not a dependency on me.",
-    ],
-    tiers: [
-      { id: "digital_literacy_starter", label: "Starter, 1 module", bdt: 500 },
-      { id: "digital_literacy_standard", label: "Standard, 3 modules", bdt: 1250 },
-      { id: "digital_literacy_comprehensive", label: "Comprehensive, Full curriculum", bdt: 2500 },
+      { id: "portfolio_website_basic", label: "Basic, 3 pages", bdt: usd(650) },
+      { id: "portfolio_website_standard", label: "Standard, 5 pages + blog", bdt: usd(800) },
+      { id: "portfolio_website_premium", label: "Premium, Full site + SEO + unlimited revisions (lifetime service)", bdt: usd(1200) },
     ],
   },
   {
@@ -213,9 +211,9 @@ export const services: Service[] = [
       "Built-in analytics show you who is actually engaging with your card.",
     ],
     tiers: [
-      { id: "digital_cards_basic", label: "Basic, QR Card", bdt: 500 },
-      { id: "digital_cards_standard", label: "Standard, NFC + Microsite", bdt: 1200 },
-      { id: "digital_cards_premium", label: "Premium, Full Profile + Analytics", bdt: 2500 },
+      { id: "digital_cards_basic", label: "Basic, QR Card", bdt: usd(10) },
+      { id: "digital_cards_standard", label: "Standard, NFC + Microsite", bdt: usd(20) },
+      { id: "digital_cards_premium", label: "Premium, Full Profile + Analytics", bdt: usd(30) },
     ],
   },
   {
@@ -237,12 +235,150 @@ export const services: Service[] = [
       "Outreach is personalized at scale, never spray and pray.",
     ],
     tiers: [
-      { id: "partnership_outreach_startup", label: "Startup, 50 leads", bdt: 5000 },
-      { id: "partnership_outreach_growth", label: "Growth, 150 leads", bdt: 12000 },
-      { id: "partnership_outreach_enterprise", label: "Enterprise, 500+ leads", bdt: 30000 },
+      { id: "partnership_outreach_startup", label: "Startup, 50 leads", bdt: usd(40) },
+      { id: "partnership_outreach_growth", label: "Growth, 150 leads", bdt: usd(100) },
+      { id: "partnership_outreach_enterprise", label: "Enterprise, 500+ leads", bdt: usd(250) },
     ],
   },
 ];
+
+// ── New Online Presence add-ons ──────────────────────────────────
+// PRICES TO CONFIRM: SEO, AEO and GEO are new. Their tier ids also need rows in
+// Supabase `packages` (supabase/services-online-presence.sql) before they can go in a cart.
+const extra: Service[] = [
+  {
+    id: "seo",
+    verb: "SEO",
+    teaser: "Rank on Google for the searches your customers already make.",
+    blurb:
+      "Technical and on-page SEO, so search engines can find, understand and rank every page you have.",
+    icon: "seo",
+    cta: "Rank my site",
+    diy: [
+      "Set up Google Search Console and submit your sitemap so Google can see every page.",
+      "Give each page one main keyword and use it in the title, the first heading and the URL.",
+      "Fix slow pages and broken links first, because speed and crawlability come before more content.",
+    ],
+    why: [
+      "Every site I build is tuned for speed and technical SEO from day one.",
+      "I handle the technical side and the copy together, so pages rank and convert.",
+      "You get a clear report of what changed and what to do next.",
+    ],
+    tiers: [{ id: "seo_setup", label: "Setup, technical + on-page SEO", bdt: usd(150) }],
+  },
+  {
+    id: "aeo",
+    verb: "AEO",
+    teaser: "Be the answer in featured snippets, voice search and AI summaries.",
+    blurb:
+      "Answer Engine Optimization shapes your content so search engines can lift your answer straight onto the results page.",
+    icon: "aeo",
+    cta: "Make me the answer",
+    diy: [
+      "List the real questions customers ask you and answer each one in two or three plain sentences.",
+      "Add FAQ structured data so search engines know exactly where your answers are.",
+      "Lead with the direct answer, then the detail, on every page that targets a question.",
+    ],
+    why: [
+      "I write answer-first copy and add the structured data that goes with it.",
+      "Your FAQ becomes a source for snippets, voice assistants and AI summaries.",
+      "This site's own guide answers visitors straight from its page content, built the same way.",
+    ],
+    tiers: [{ id: "aeo_setup", label: "Setup, FAQ content + structured data", bdt: usd(100) }],
+  },
+  {
+    id: "geo",
+    verb: "GEO",
+    teaser: "Get mentioned when people ask ChatGPT, Gemini or Perplexity.",
+    blurb:
+      "Generative Engine Optimization makes your brand easy for AI assistants to find, trust and quote.",
+    icon: "geo",
+    cta: "Get me cited",
+    diy: [
+      "Ask ChatGPT, Gemini and Perplexity about your niche and note which brands and sources they cite.",
+      "Publish clear, factual pages with your name, location, prices and proof, and keep them consistent everywhere.",
+      "Get listed on the directories, review sites and articles those AI tools already trust.",
+    ],
+    why: [
+      "I structure your site with schema and clean facts that AI crawlers can read.",
+      "It builds on the same work as SEO and AEO, so one effort covers search and AI answers.",
+      "I check what AI assistants say about you and adjust from there.",
+    ],
+    tiers: [{ id: "geo_setup", label: "Setup, AI-ready content + schema", bdt: usd(150) }],
+  },
+  {
+    id: "free_counseling",
+    verb: "Free counseling",
+    teaser: "A free one-on-one session to plan your study abroad or career move.",
+    blurb:
+      "Tell me where you want to go and I will tell you honestly what it takes: country, course, budget and timeline.",
+    icon: "talk",
+    badge: "FREE",
+    cta: "Book a free session",
+    diy: [
+      "Shortlist two or three countries and check their visa rules and tuition on official sites.",
+      "Compare each course's entry requirements with your grades and English score.",
+      "Write down your budget and target intake, so every decision has a deadline.",
+    ],
+    why: [
+      "I am a British Council certified UK education counselor.",
+      "You get an honest plan for your profile, with no obligation to buy anything.",
+      "If you need a CV, SOP or IELTS prep after, you will know exactly which one and why.",
+    ],
+    tiers: [{ id: "free_counseling_session", label: "One-on-one session, study abroad or career plan", bdt: 0 }],
+  },
+];
+
+const byId = (id: string) => {
+  const s = [...all, ...extra].find((x) => x.id === id);
+  if (!s) throw new Error(`Unknown service ${id}`);
+  return s;
+};
+
+export const serviceGroups: ServiceGroup[] = [
+  {
+    id: "online",
+    title: "Online Presence",
+    kicker: "Start with a website, then add what your business needs.",
+    baseTier: "portfolio_website_basic",
+    items: [
+      { ...byId("portfolio_website"), verb: "Website" },
+      { ...byId("seo"), addon: true },
+      { ...byId("aeo"), addon: true },
+      { ...byId("geo"), addon: true },
+      {
+        ...byId("digital_cards"),
+        id: "business_card",
+        verb: "Business Card",
+        teaser: "Tap-to-save cards for you and your team, linked to your site.",
+        blurb:
+          "NFC and QR cards with a microsite that sends every new contact to your website or booking page.",
+        addon: true,
+      },
+      { ...byId("partnership_outreach"), verb: "Lead Generation", addon: true },
+      { ...byId("content_strategy"), verb: "Grow Your Brand", addon: true },
+    ],
+  },
+  {
+    id: "career",
+    title: "Career and Study Abroad",
+    kicker: "Everything you need to apply with confidence.",
+    items: [
+      byId("free_counseling"),
+      byId("cv_writing"),
+      byId("sop_writing"),
+      byId("ielts_training"),
+      byId("digital_cards"),
+    ],
+  },
+];
+
+/** Every service on the page, in order (Business Card shares the card tiers). */
+export const services: Service[] = serviceGroups.flatMap((g) => g.items);
+
+/** Price of a tier id, in BDT. */
+export const tierBdt = (id: string) =>
+  services.flatMap((s) => s.tiers).find((t) => t.id === id)?.bdt ?? 0;
 
 export const testimonials = [
   {
@@ -270,14 +406,11 @@ export const testimonials = [
   },
 ];
 
+/** Whole amounts, no cents (dashboard totals and Temu's answers). Zero reads "Free". */
 export function formatPrice(bdt: number, code: CurrencyCode): string {
+  if (bdt <= 0) return "Free";
   const { symbol, rate } = currencies[code];
-  const val = bdt * rate;
-  const rounded = code === "BDT" ? Math.round(val) : Math.round(val * 100) / 100;
-  return `${symbol}${rounded.toLocaleString("en-US", {
-    minimumFractionDigits: code === "BDT" ? 0 : 2,
-    maximumFractionDigits: code === "BDT" ? 0 : 2,
-  })}`;
+  return `${symbol}${Math.round(bdt * rate).toLocaleString("en-US")}`;
 }
 
 export function minTier(tiers: Tier[]): number {

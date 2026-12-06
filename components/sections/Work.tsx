@@ -16,6 +16,7 @@ import {
 import { work, WorkItem, WorkCategory } from "@/content/portfolio";
 import { youTubeThumb, youTubeEmbed, cn } from "@/lib/utils";
 import { RevealText } from "@/components/ui/Reveal";
+import ClientWork from "@/components/sections/ClientWork";
 
 const kindLabel: Record<WorkCategory, string> = {
   youtube: "YouTube",
@@ -24,22 +25,11 @@ const kindLabel: Record<WorkCategory, string> = {
   web: "Live Site",
 };
 
-type FilterId = "all" | "client" | "personal" | WorkCategory;
-
-// Display order in mixed views: client (web) first, then youtube, instagram, design.
-const KIND_ORDER: Record<WorkCategory, number> = {
-  web: 0,
-  youtube: 1,
-  instagram: 2,
-  design: 3,
-};
-
-function inFilter(filter: FilterId, kind: WorkCategory): boolean {
-  if (filter === "all") return true;
-  if (filter === "client") return kind === "web";
-  if (filter === "personal") return kind !== "web";
-  return kind === filter;
-}
+// Personal work filters. Client sites have their own index above (ClientWork.tsx).
+type FilterId = "all" | Exclude<WorkCategory, "web">;
+const PERSONAL: Exclude<WorkCategory, "web">[] = ["youtube", "instagram", "design"];
+const KIND_ORDER: Record<WorkCategory, number> = { web: 0, youtube: 1, instagram: 2, design: 3 };
+const clientSites = work.filter((w) => w.kind === "web");
 
 function cover(item: WorkItem): string {
   if (item.kind === "youtube" && item.youtube) return youTubeThumb(item.youtube);
@@ -225,7 +215,7 @@ export default function Work() {
     () =>
       work
         .map((w, i) => ({ w, i }))
-        .filter(({ w }) => inFilter(filter, w.kind))
+        .filter(({ w }) => w.kind !== "web" && (filter === "all" || w.kind === filter))
         .sort((a, b) => KIND_ORDER[a.w.kind] - KIND_ORDER[b.w.kind] || a.i - b.i)
         .map(({ w }) => w),
     [filter]
@@ -262,47 +252,37 @@ export default function Work() {
               </em>
             </h2>
           </div>
+        </div>
 
-          <div className="work-filters">
-            <div className="work-filter-row">
-              <button
-                className={cn("work-filter", filter === "all" && "active")}
-                onClick={() => setFilter("all")}
-                data-cursor="Filter"
-              >
-                All Work
-              </button>
-              <button
-                className={cn("work-filter", filter === "client" && "active")}
-                onClick={() => setFilter("client")}
-                data-cursor="Filter"
-              >
-                Client Work
-              </button>
-              <button
-                className={cn("work-filter", filter === "personal" && "active")}
-                onClick={() => setFilter("personal")}
-                data-cursor="Filter"
-              >
-                Personal Work
-              </button>
-            </div>
+        {/* ── Client work ── */}
+        <div className="work-part">
+          <div className="work-part-head">
+            <h3 className="work-part-title">Client work</h3>
+            <p className="work-part-sub">
+              {clientSites.length} live sites, grouped by what they do. Pick one to open it.
+            </p>
+          </div>
+          <ClientWork items={clientSites} />
+        </div>
 
-            <div className="work-filter-row work-subrow">
-              <span className="work-sub-label">Personal</span>
-              {(["youtube", "instagram", "design"] as WorkCategory[]).map((k) => (
+        {/* ── Personal work ── */}
+        <div className="work-part" id="personal-work">
+          <div className="work-part-head">
+            <h3 className="work-part-title">Personal work</h3>
+            <div className="work-filter-row" role="group" aria-label="Filter personal work">
+              {(["all", ...PERSONAL] as FilterId[]).map((k) => (
                 <button
                   key={k}
-                  className={cn("work-filter work-subfilter", filter === k && "active")}
+                  className={cn("work-filter", filter === k && "active")}
                   onClick={() => setFilter(k)}
+                  aria-pressed={filter === k}
                   data-cursor="Filter"
                 >
-                  {kindLabel[k]}
+                  {k === "all" ? "All" : kindLabel[k]}
                 </button>
               ))}
             </div>
           </div>
-        </div>
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -317,7 +297,7 @@ export default function Work() {
             {items.map((item) => {
               const cardClass = cn(
                 "work-card",
-                item.kind === "youtube" && "fixed",
+                "fixed",
                 item.featured && "featured"
               );
               const cursor =
@@ -342,6 +322,7 @@ export default function Work() {
             })}
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
 
       {/* Lightbox */}
