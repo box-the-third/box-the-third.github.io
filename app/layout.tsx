@@ -4,6 +4,7 @@ import { site } from "@/content/site";
 import { introScript } from "@/lib/intro";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import AuthProvider from "@/components/providers/AuthProvider";
+import { I18nProvider } from "@/lib/i18n";
 import Preloader from "@/components/ui/Preloader";
 import Guide from "@/components/ui/Guide";
 import WelcomeGate from "@/components/ui/WelcomeGate";
@@ -149,17 +150,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Analytics />
-        <Preloader />
-        <Guide />
-        <AuthProvider>
-          <WelcomeGate />
-          <GuestNudge />
-          <SmoothScroll>
-            <Navbar />
-            <main>{children}</main>
-            <Footer />
-          </SmoothScroll>
-        </AuthProvider>
+        <I18nProvider>
+          <Preloader />
+          <Guide />
+          <AuthProvider>
+            <WelcomeGate />
+            <GuestNudge />
+            <SmoothScroll>
+              <Navbar />
+              <main>{children}</main>
+              <Footer />
+            </SmoothScroll>
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

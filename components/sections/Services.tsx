@@ -10,6 +10,7 @@ import { getSupabase } from "@/lib/supabase";
 import { addToCart, readPending } from "@/lib/cart";
 import { requestFistBump } from "@/lib/perks";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import { sfxTransform, unlockAudio } from "@/lib/sfx";
@@ -36,12 +37,39 @@ export default function Services() {
   const [toast, setToast] = useState<{ msg: string; kind: "ok" | "err" } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { session } = useAuth();
+  const { t: tr } = useI18n();
 
   const toggle = (id: string) => {
     unlockAudio();
     sfxTransform(openId === id ? "close" : "open");
     setOpenId((prev) => (prev === id ? null : id));
   };
+
+  // Let other parts of the site open a specific service and scroll to it
+  // (e.g. the welcome gate's "What do you need help with?" picks).
+  useEffect(() => {
+    const openById = (id?: string) => {
+      if (!id || !services.some((s) => s.id === id)) return;
+      setOpenId(id);
+      // Scroll to the panel once it has settled. Compute the absolute target at
+      // call time (the previously-open panel collapses above it and shifts the
+      // layout), and correct once more in case anything moves late.
+      const scrollToPanel = () => {
+        const el = document.getElementById(`svc-${id}`);
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + window.scrollY - 90;
+        const lenis = (window as unknown as { lenis?: { scrollTo: (t: number, o?: object) => void } }).lenis;
+        if (lenis) lenis.scrollTo(y);
+        else window.scrollTo({ top: y, behavior: "smooth" });
+      };
+      setTimeout(scrollToPanel, 560);
+      setTimeout(scrollToPanel, 1150);
+    };
+    const onEvt = (e: Event) => openById((e as CustomEvent).detail?.id);
+    window.addEventListener("services:open", onEvt as EventListener);
+    if (window.location.hash.startsWith("#svc-")) openById(window.location.hash.slice(5));
+    return () => window.removeEventListener("services:open", onEvt as EventListener);
+  }, []);
 
   // Seed the "added" ticks from the visitor's existing cart (if signed in).
   useEffect(() => {
@@ -96,18 +124,18 @@ export default function Services() {
         <div className="svc-head">
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>
-              Services
+              {tr("Services")}
             </div>
             <h2 className="sec-title">
-              <RevealText text="Know exactly" as="span" />{" "}
+              <RevealText text={tr("Know exactly")} as="span" />{" "}
               <em>
-                <RevealText text="what you get." as="span" delay={0.08} />
+                <RevealText text={tr("what you get.")} as="span" delay={0.08} />
               </em>
             </h2>
             <p className="sec-sub" style={{ marginTop: 18 }}>
-              Every service is a walk-through: how to do it yourself, why work with
-              me, and the price. Add a plan to your cart and send your request from
-              the dashboard.
+              {tr(
+                "Every service is a walk-through: how to do it yourself, why work with me, and the price. Add a plan to your cart and send your request from the dashboard."
+              )}
             </p>
           </div>
         </div>
@@ -123,13 +151,23 @@ export default function Services() {
                 <header className="svc-group-head">
                   <span className="svc-group-n">{String(gi + 1).padStart(2, "0")}</span>
                   <div className="svc-group-text">
-                    <h3 className="svc-group-title">{g.title}</h3>
-                    <p className="svc-group-kicker">{g.kicker}</p>
+                    <h3 className="svc-group-title">{tr(g.title)}</h3>
+                    <p className="svc-group-kicker">{tr(g.kicker)}</p>
+                    {g.id === "career" && (
+                      <a href="/StudyAbroadPage.html" className="svc-group-link" data-cursor="Open">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+                          <circle cx="12" cy="12" r="9.5" />
+                          <path d="M2.5 12h19M12 2.5c2.6 2.6 4 6 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-6-4-9.5s1.4-6.9 4-9.5z" />
+                        </svg>
+                        {tr("Open the Study Abroad hub")}
+                        <span aria-hidden>↗</span>
+                      </a>
+                    )}
                   </div>
                   <div className="svc-group-from">
-                    <small>{base ? "Website from" : "From"}</small>
+                    <small>{base ? tr("Website from") : tr("From")}</small>
                     <b>{price(from)}</b>
-                    {base > 0 && <small>+ add-ons below</small>}
+                    {base > 0 && <small>{tr("+ add-ons below")}</small>}
                   </div>
                 </header>
               </Reveal>
@@ -155,25 +193,6 @@ export default function Services() {
           );
         })}
       </div>
-
-      {/* Study abroad band */}
-      <Reveal>
-        <div className="abroad">
-          <div>
-            <div className="flags">🇬🇧 🇨🇦 🇦🇺 🇩🇪 🇰🇷</div>
-            <h3>
-              Planning to study <em>abroad?</em>
-            </h3>
-            <p>
-              Dedicated guidance for the UK, Canada, Australia, Germany and beyond.
-              SOPs, visa counseling and university selection, all in one place.
-            </p>
-          </div>
-          <a href="/StudyAbroadPage.html" className="btn solid">
-            <span>Explore Study Abroad →</span>
-          </a>
-        </div>
-      </Reveal>
 
       <AnimatePresence>
         {toast && (
@@ -215,10 +234,11 @@ function ServicePanel({
   busyId: string | null;
   onAdd: (id: string) => void;
 }) {
+  const { t: tr } = useI18n();
   const plus = s.addon ? "+" : "";
   const lowest = Math.min(...s.tiers.map((t) => t.bdt));
   return (
-    <article className={cn("svc-panel", open && "open", s.featured && "featured")}>
+    <article id={`svc-${s.id}`} className={cn("svc-panel", open && "open", s.featured && "featured")}>
       <button className="svc-panel-head" onClick={onToggle} aria-expanded={open}>
         <span className="svc-index">{String(n).padStart(2, "0")}</span>
         <span className="svc-icon">
@@ -226,14 +246,14 @@ function ServicePanel({
         </span>
         <span className="svc-headtext">
           <span className="svc-verb">
-            {s.verb}
-            {s.addon && <em className="svc-addon-chip">Add-on</em>}
-            {s.badge && <em className="svc-badge">{s.badge}</em>}
+            {tr(s.verb)}
+            {s.addon && <em className="svc-addon-chip">{tr("Add-on")}</em>}
+            {s.badge && <em className="svc-badge">{tr(s.badge)}</em>}
           </span>
-          <span className="svc-teaser">{s.teaser}</span>
+          <span className="svc-teaser">{tr(s.teaser)}</span>
         </span>
         <span className="svc-from">
-          {lowest > 0 && s.tiers.length > 1 ? "from " : ""}
+          {lowest > 0 && s.tiers.length > 1 ? tr("from") + " " : ""}
           {lowest > 0 && plus}
           {price(lowest)}
         </span>
@@ -262,7 +282,7 @@ function ServicePanel({
               }}
             >
               <span className="svc-glow" aria-hidden />
-              <p className="svc-blurb">{s.blurb}</p>
+              <p className="svc-blurb">{tr(s.blurb)}</p>
 
               {STUDIO_AGENT[s.id] && (
                 <a
@@ -270,7 +290,7 @@ function ServicePanel({
                   href={`/studio/#${STUDIO_AGENT[s.id].hash}`}
                   title={`Open the ${STUDIO_AGENT[s.id].label} in Agent Studio`}
                 >
-                  Try the {STUDIO_AGENT[s.id].label}
+                  {tr("Try the")} {tr(STUDIO_AGENT[s.id].label)}
                   <span aria-hidden>→</span>
                 </a>
               )}
@@ -278,21 +298,21 @@ function ServicePanel({
               <div className="svc-cols">
                 <div className="svc-block">
                   <div className="svc-block-label">
-                    <span className="svc-step-n">01</span> Do it yourself
+                    <span className="svc-step-n">01</span> {tr("Do it yourself")}
                   </div>
                   <ol className="svc-steps">
                     {s.diy.map((d, idx) => (
-                      <li key={idx}>{d}</li>
+                      <li key={idx}>{tr(d)}</li>
                     ))}
                   </ol>
                 </div>
                 <div className="svc-block">
                   <div className="svc-block-label">
-                    <span className="svc-step-n">02</span> Why work with me
+                    <span className="svc-step-n">02</span> {tr("Why work with me")}
                   </div>
                   <ul className="svc-why">
                     {s.why.map((w, idx) => (
-                      <li key={idx}>{w}</li>
+                      <li key={idx}>{tr(w)}</li>
                     ))}
                   </ul>
                 </div>
@@ -301,13 +321,13 @@ function ServicePanel({
               <div className="svc-pricing">
                 <div className="svc-price-head">
                   <div className="svc-block-label">
-                    <span className="svc-step-n">03</span> Pricing
+                    <span className="svc-step-n">03</span> {tr("Pricing")}
                   </div>
                   <CurrencyPicker />
                 </div>
                 {s.addon && base > 0 && (
                   <p className="svc-addon-note">
-                    Added on top of Website Basic ({price(base)}).
+                    {tr("Added on top of Website Basic")} ({price(base)}).
                   </p>
                 )}
                 <div className="svc-tiers2">
@@ -317,8 +337,8 @@ function ServicePanel({
                     return (
                       <div className="svc-tier" key={t.id}>
                         <span className="svc-tier-label">
-                          <b>{name}</b>
-                          {rest.length > 0 && <span>{rest.join(", ")}</span>}
+                          <b>{tr(name)}</b>
+                          {rest.length > 0 && <span>{tr(rest.join(", "))}</span>}
                         </span>
                         <span className="svc-tier-right">
                           <span className="svc-tier-price">
@@ -330,7 +350,7 @@ function ServicePanel({
                             onClick={() => onAdd(t.id)}
                             disabled={busyId === t.id}
                             aria-label={isAdded ? `${s.verb} ${t.label} added to cart` : `Add ${s.verb} ${t.label} to cart`}
-                            title={isAdded ? "In your cart" : "Add to cart"}
+                            title={isAdded ? tr("In your cart") : tr("Add to cart")}
                           >
                             {isAdded ? "✓" : "+"}
                           </button>
@@ -340,8 +360,9 @@ function ServicePanel({
                   })}
                 </div>
                 <p className="svc-cart-note">
-                  Added plans land in your <a href="/dashboard/">dashboard cart</a>, where you can send{" "}
-                  {s.cta.toLowerCase().startsWith("book") ? "your booking" : "your request"}.
+                  {tr("Added plans land in your")}{" "}
+                  <a href="/dashboard/">{tr("dashboard cart")}</a>, {tr("where you can send")}{" "}
+                  {s.cta.toLowerCase().startsWith("book") ? tr("your booking") : tr("your request")}.
                 </p>
               </div>
             </div>

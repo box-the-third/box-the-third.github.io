@@ -3873,3 +3873,201 @@ html[data-gate] .pip-mute { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cw-row > a:first-child, .cw-row > a:first-child::before, .cw-go { transition: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   WELCOME GATE v2 — "What do you need help with?" service picker
+   ═══════════════════════════════════════════════════════════════ */
+.gate-card2 {
+  width: min(1080px, 100%);
+  margin: auto;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: clamp(24px, 3.4vw, 44px);
+  box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.6);
+}
+.gate-eyebrow { margin-bottom: 16px; }
+.gate-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.gate-title em { font-style: normal; color: var(--accent); }
+.gate-sub2 {
+  color: var(--muted);
+  margin: 14px 0 0;
+  max-width: 54ch;
+  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+}
+
+.gate-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+  gap: 14px;
+  margin: clamp(26px, 3.4vw, 38px) 0;
+}
+.gate-pick {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  color: inherit;
+  transition: transform 0.4s var(--ease), border-color 0.3s var(--ease), box-shadow 0.4s var(--ease);
+}
+.gate-pick:hover,
+.gate-pick:focus-visible {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+.gate-pick-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-3);
+}
+.gate-pick-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.6s var(--ease);
+}
+.gate-pick:hover .gate-pick-shot img,
+.gate-pick:focus-visible .gate-pick-shot img {
+  transform: scale(1.07);
+}
+.gate-pick-view {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 5px 9px;
+  border-radius: 100px;
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.gate-pick:hover .gate-pick-view,
+.gate-pick:focus-visible .gate-pick-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.gate-pick-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 15px 15px;
+}
+.gate-pick-meta b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+.gate-pick-meta small {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.gate-foot {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(20px, 2.6vw, 28px);
+}
+.gate-foot-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gate-foot-actions .oauth-btn.lc-btn {
+  flex: 1 1 200px;
+  justify-content: center;
+  text-align: center;
+}
+.gate-consent { margin-top: 16px; text-align: center; }
+
+@media (max-width: 760px) {
+  .gate-picks { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .gate-foot-actions .oauth-btn.lc-btn { flex-basis: 100%; }
+}
+@media (max-width: 400px) {
+  .gate-picks { grid-template-columns: 1fr; }
+}
+
+/* Reactive pixel backdrop behind the welcome gate */
+.gate-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.gate .gate-card2 { position: relative; z-index: 1; }
+
+/* "Open the Study Abroad hub" link in the Career & Study Abroad group header */
+.svc-group-link {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 14px;
+  padding: 10px 18px; border-radius: 100px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.03em;
+  color: var(--ink); background: transparent; width: fit-content;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.svc-group-link:hover {
+  border-color: var(--accent); background: var(--accent); color: var(--on-accent);
+  transform: translateY(-2px);
+}
+.svc-group-link-flags { font-size: 0.9rem; letter-spacing: 2px; }
+@media (max-width: 560px) { .svc-group-link-flags { display: none; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   LANGUAGE TOGGLE + RTL
+   ═══════════════════════════════════════════════════════════════ */
+.nav-lang {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 50%; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--ink);
+  font-family: var(--font-body); font-size: 1.1rem; font-weight: 600; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.nav-lang:hover { border-color: var(--accent); color: var(--accent); }
+
+.mobile-lang {
+  display: flex; align-items: center; gap: 16px;
+  background: none; border: 0; cursor: pointer; width: 100%; text-align: inherit;
+  color: var(--accent); font-family: inherit; font-size: inherit; padding: 0;
+}
+.mobile-lang span { opacity: 0.8; }
+
+/* ── RTL baseline ─────────────────────────────────────────────── */
+/* Arabic reads better without the Latin letter-spacing/upper-casing. */
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .nav-links a,
+[dir="rtl"] .btn,
+[dir="rtl"] .svc-verb,
+[dir="rtl"] .nav-cta,
+[dir="rtl"] .nav-dd-label {
+  letter-spacing: normal;
+}
+/* Flip the nav number prefixes / arrows that assume LTR flow. */
+[dir="rtl"] .mobile-menu a span { transform: scaleX(1); }
+/* Keep the pixel-field and WebGL canvases unflipped (they are absolute). */
+[dir="rtl"] canvas { direction: ltr; }

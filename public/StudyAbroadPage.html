@@ -40,9 +40,9 @@
       --navy:       #0A1628;
       --navy-mid:   #112040;
       --navy-light: #1B3260;
-      --teal:       #00C9A7;
-      --teal-dim:   #00A88A;
-      --teal-glow:  rgba(0,201,167,0.15);
+      --teal:       #00b2bc;
+      --teal-dim:   #0093a0;
+      --teal-glow:  rgba(0,178,188,0.15);
       --amber:      #FFBA08;
       --amber-dim:  rgba(255,186,8,0.12);
       --white:      #FFFFFF;
@@ -81,25 +81,8 @@
     }
 
     .bg-orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
-    .bg-orb-1 { width: 600px; height: 600px; background: rgba(0,201,167,0.06); top: -100px; right: -100px; }
+    .bg-orb-1 { width: 600px; height: 600px; background: rgba(0,178,188,0.06); top: -100px; right: -100px; }
     .bg-orb-2 { width: 500px; height: 500px; background: rgba(255,186,8,0.04); bottom: 20%; left: -150px; }
-
-    /* ── CURSOR ── */
-    .cursor-ring {
-      position: fixed; width: 36px; height: 36px;
-      border: 1.5px solid var(--teal); border-radius: 50%;
-      pointer-events: none; z-index: 9999;
-      transform: translate(-50%,-50%);
-      transition: width .2s var(--ease), height .2s var(--ease), opacity .3s;
-    }
-    .cursor-dot {
-      position: fixed; width: 5px; height: 5px;
-      background: var(--teal); border-radius: 50%;
-      pointer-events: none; z-index: 9999;
-      transform: translate(-50%,-50%);
-    }
-    @media (max-width: 768px) { .cursor-ring, .cursor-dot { display: none !important; } body { cursor: auto; } }
-    @media (min-width: 769px) { body { cursor: none; } }
 
     /* ── NAVBAR ── */
     .navbar {
@@ -183,18 +166,17 @@
       display: flex; align-items: center;
       padding: 140px 40px 80px;
       position: relative; overflow: hidden;
-      background: linear-gradient(160deg, var(--navy-mid) 0%, var(--navy) 60%);
+      background: var(--navy);
     }
     .page-hero::before {
       content: '';
       position: absolute; inset: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 70% 90% at 50% 110%, rgba(0,201,167,0.1) 0%, transparent 55%),
-        radial-gradient(ellipse 40% 50% at 85% 15%, rgba(255,186,8,0.06) 0%, transparent 50%);
+        radial-gradient(ellipse 65% 70% at 50% 118%, rgba(0,178,188,0.14) 0%, transparent 60%);
     }
     .hero-grid-line {
       position: absolute; top: 0; bottom: 0; width: 1px; pointer-events: none;
-      background: linear-gradient(to bottom, transparent, rgba(0,201,167,0.1), transparent);
+      background: linear-gradient(to bottom, transparent, rgba(0,178,188,0.1), transparent);
     }
     .hero-grid-line:nth-child(1) { left: 25%; }
     .hero-grid-line:nth-child(2) { left: 50%; }
@@ -206,7 +188,7 @@
     }
     .hero-tag {
       display: inline-flex; align-items: center; gap: 8px;
-      background: var(--teal-glow); border: 1px solid rgba(0,201,167,0.3);
+      background: var(--teal-glow); border: 1px solid rgba(0,178,188,0.3);
       padding: 6px 14px; border-radius: 100px;
       font-family: var(--font-mono); font-size: 0.72rem;
       color: var(--teal); letter-spacing: 0.05em; margin-bottom: 24px;
@@ -219,7 +201,7 @@
       font-weight: 800; color: var(--white); line-height: 1.05;
       letter-spacing: -0.03em; margin-bottom: 20px;
     }
-    .page-hero h1 em { font-style: italic; color: var(--teal); }
+    .page-hero h1 em { font-style: normal; color: var(--teal); }
     .page-hero p {
       font-size: 1.05rem; color: var(--text); max-width: 560px; margin: 0 auto 36px; line-height: 1.75;
     }
@@ -249,7 +231,7 @@
       font-weight: 800; color: var(--white); letter-spacing: -0.03em;
       line-height: 1.1; margin-bottom: 12px;
     }
-    .destinations-header h2 em { font-style: italic; color: var(--teal); }
+    .destinations-header h2 em { font-style: normal; color: var(--teal); }
     .destinations-header p { font-size: 0.95rem; color: var(--text-muted); max-width: 520px; margin: 0 auto; }
 
     .country-grid {
@@ -269,11 +251,11 @@
     }
     .country-card::after {
       content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, var(--teal), var(--amber));
+      background: var(--teal);
       transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
     }
     .country-card:hover {
-      border-color: rgba(0,201,167,0.3); transform: translateY(-6px);
+      border-color: rgba(0,178,188,0.3); transform: translateY(-6px);
       background: var(--card-hover); box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     }
     .country-card:hover::after { transform: scaleX(1); }
@@ -312,7 +294,7 @@
       font-family: var(--font-head); font-size: clamp(1.8rem, 3.5vw, 2.4rem);
       font-weight: 800; color: var(--white); letter-spacing: -0.03em; margin-bottom: 10px;
     }
-    .services-band-inner h2 em { font-style: italic; color: var(--teal); }
+    .services-band-inner h2 em { font-style: normal; color: var(--teal); }
     .services-band-inner > div:first-child p { font-size: 0.92rem; color: var(--text-muted); }
 
     .help-grid {
@@ -323,10 +305,10 @@
       border-radius: 14px; padding: 28px 22px;
       transition: border-color .3s, transform .3s;
     }
-    .help-card:hover { border-color: rgba(0,201,167,0.3); transform: translateY(-3px); }
+    .help-card:hover { border-color: rgba(0,178,188,0.3); transform: translateY(-3px); }
     .help-icon {
       width: 44px; height: 44px; border-radius: 10px;
-      background: var(--teal-glow); border: 1px solid rgba(0,201,167,0.2);
+      background: var(--teal-glow); border: 1px solid rgba(0,178,188,0.2);
       display: flex; align-items: center; justify-content: center;
       font-size: 1.05rem; color: var(--teal); margin-bottom: 16px;
     }
@@ -346,7 +328,7 @@
     }
     .cta-band::before {
       content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse 60% 100% at 80% 50%, rgba(0,201,167,0.08) 0%, transparent 60%);
+      background: radial-gradient(ellipse 60% 100% at 80% 50%, rgba(0,178,188,0.08) 0%, transparent 60%);
     }
     .cta-band-inner {
       position: relative; z-index: 1;
@@ -358,7 +340,7 @@
       font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem);
       font-weight: 800; color: var(--white); line-height: 1.2; letter-spacing: -0.02em;
     }
-    .cta-band-inner h2 em { font-style: italic; color: var(--teal); }
+    .cta-band-inner h2 em { font-style: normal; color: var(--teal); }
     .cta-band-inner p { font-size: 0.9rem; color: var(--text-muted); margin-top: 10px; max-width: 460px; }
     .btn-primary {
       display: inline-flex; align-items: center; gap: 8px;
@@ -367,7 +349,7 @@
       font-size: 0.95rem; font-weight: 700; cursor: pointer;
       text-decoration: none; transition: all .25s var(--ease); white-space: nowrap; flex-shrink: 0;
     }
-    .btn-primary:hover { background: var(--teal-dim); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,201,167,0.3); }
+    .btn-primary:hover { background: var(--teal-dim); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,178,188,0.3); }
     @media (max-width: 600px) { .cta-band { padding: 60px 20px; } }
 
     /* ═══════════════════════════════════════════
@@ -392,7 +374,7 @@
     }
     .modal-header::after {
       content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, var(--teal), var(--amber));
+      background: var(--teal);
     }
     .modal-flag {
       width: 52px; height: auto; border-radius: 6px; margin-bottom: 16px;
@@ -439,7 +421,7 @@
     .modal-body ul li::before { content: '✓'; color: var(--teal); font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
 
     .finance-highlight {
-      background: rgba(0,201,167,0.06); border: 1px solid rgba(0,201,167,0.15);
+      background: rgba(0,178,188,0.06); border: 1px solid rgba(0,178,188,0.15);
       border-radius: 10px; padding: 14px 18px; margin: 8px 0;
       display: flex; align-items: center; gap: 14px;
     }
@@ -510,6 +492,7 @@
       max-width: 100vw;
       overflow-x: hidden !important; /* Force hide horizontal scrollbar */
       position: relative;
+      background: var(--navy);
     }
 
     img, svg, video, canvas, iframe {
@@ -560,9 +543,9 @@
       .country-grid { grid-template-columns: repeat(2, 1fr); }
       
       /* Fluid Typography */
-      .page-hero h1 { font-size: clamp(2.2rem, 8vw, 3rem); }
+      .page-hero h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
       .destinations-header h2, .services-band-inner h2, .cta-band-inner h2 {
-        font-size: clamp(1.8rem, 6vw, 2.4rem);
+        font-size: clamp(1.7rem, 5.5vw, 2.3rem);
       }
       
       /* Stack the CTA band */
@@ -593,8 +576,9 @@
         padding-right: 16px;
       }
       
-      /* Adjust Hero Text & Badges */
-      .page-hero h1 { font-size: 2.2rem; }
+      /* Adjust Hero Text & Badges — scale with width so long words
+         ("Requirements") never break mid-word on narrow phones. */
+      .page-hero h1 { font-size: clamp(1.4rem, 7vw, 1.9rem); }
       .hero-badges { 
         flex-direction: column; 
         width: 100%; 
@@ -610,6 +594,44 @@
       .modal-header, .modal-body { padding: 20px; }
       .modal-country-name { font-size: 1.4rem; }
     }
+    /* ═══════════════════════════════════════════
+       PORTFOLIO-MATCH OVERRIDES (buttons, eyebrow, currency switch)
+    ═══════════════════════════════════════════ */
+    /* Eyebrow: a short accent line like the main site, not "//" */
+    .eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--teal); opacity: 1; }
+
+    /* Pill buttons with an ink sweep, matching the portfolio's .btn.solid */
+    .btn-primary, .modal-cta-btn, .nav-cta {
+      border-radius: 100px !important;
+      font-family: var(--font-mono) !important;
+      text-transform: uppercase; letter-spacing: 0.04em !important;
+      font-weight: 500 !important;
+    }
+    .btn-primary { font-size: 0.8rem; padding: 15px 30px; }
+    .modal-cta-btn { font-size: 0.72rem; }
+
+    /* Currency switch in the modal header */
+    .cur-switch {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px;
+    }
+    .cur-switch-label {
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text-muted); margin-right: 4px;
+    }
+    .cur-btn {
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.03em;
+      padding: 6px 13px; border-radius: 100px; cursor: pointer;
+      color: var(--text); background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); transition: all .2s var(--ease);
+    }
+    .cur-btn:hover { border-color: rgba(0,178,188,0.4); color: var(--white); }
+    .cur-btn.active {
+      background: var(--teal); border-color: var(--teal); color: var(--navy); font-weight: 600;
+    }
+    /* Currency switch now lives WITH the Financial Requirements section */
+    .finance-head { margin-top: 28px; }
+    .finance-head h4 { margin-top: 0; }
+    .finance-head .cur-switch { margin-top: 14px; margin-bottom: 16px; }
   </style>
 </head>
 
@@ -618,19 +640,16 @@
   <div class="bg-orb bg-orb-1"></div>
   <div class="bg-orb bg-orb-2"></div>
 
-  <div class="cursor-ring" id="cursor-ring"></div>
-  <div class="cursor-dot" id="cursor-dot"></div>
-
   <!-- ══════════ NAVBAR ══════════ -->
   <nav class="navbar" id="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="logo">YAS<span>.</span></a>
+      <a href="/" class="logo">Nahiyan<span>.</span></a>
       <div class="nav-links" id="nav-links">
-        <a href="index.html#services">Services</a>
-        <a href="index.html#payment">Payment</a>
+        <a href="/#work">Work</a>
+        <a href="/#services">Services</a>
         <a href="StudyAbroadPage.html" class="active">Study Abroad</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#contact" class="nav-cta">Get Started</a>
+        <a href="/#about">About</a>
+        <a href="/#contact" class="nav-cta">Get Started</a>
         <div class="nav-account" id="nav-account-slot"></div>
       </div>
       <button class="nav-toggle" id="nav-toggle" aria-label="Menu">
@@ -713,7 +732,7 @@
         <h2>Need help with your <em>application?</em></h2>
         <p>SOPs, visa document prep, university selection, and more, all handled by a British Council certified counselor.</p>
       </div>
-      <a href="index.html#contact" class="btn-primary">
+      <a href="/#contact" class="btn-primary">
         Book a Free Consultation <i class="fas fa-arrow-right"></i>
       </a>
     </div>
@@ -722,14 +741,14 @@
   <!-- ══════════ FOOTER ══════════ -->
   <footer>
     <div class="footer-inner">
-      <div class="footer-logo">YAS<span>.</span></div>
+      <div class="footer-logo">Nahiyan<span>.</span></div>
       <div class="footer-copy">© 2026 YAS Beyond Education. All rights reserved.</div>
       <nav class="footer-nav">
-        <a href="index.html#services">Services</a>
-        <a href="index.html#payment">Payment</a>
+        <a href="/#work">Work</a>
+        <a href="/#services">Services</a>
         <a href="StudyAbroadPage.html">Study Abroad</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#contact">Contact</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </div>
   </footer>
@@ -748,21 +767,6 @@
   </div>
 
   <script>
-    /* ── CURSOR ── */
-    const ring = document.getElementById('cursor-ring');
-    const dot  = document.getElementById('cursor-dot');
-    let tx=0,ty=0,cx=0,cy=0;
-    document.addEventListener('mousemove', e => {
-      tx=e.clientX; ty=e.clientY;
-      dot.style.left=tx+'px'; dot.style.top=ty+'px';
-    });
-    function animCursor() {
-      cx+=(tx-cx)*0.12; cy+=(ty-cy)*0.12;
-      ring.style.left=cx+'px'; ring.style.top=cy+'px';
-      requestAnimationFrame(animCursor);
-    }
-    animCursor();
-
     /* ── NAVBAR ── */
     window.addEventListener('scroll', () => {
       document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
@@ -915,11 +919,29 @@
       }
     };
 
-    /* ── CURRENCY ── */
+    /* ── CURRENCY ── (manual, remembered, no auto-switching) */
     const rates = { BDT: 1, SAR: 1/32.65, USD: 1/122.4375 };
     const currencyList = ['BDT', 'SAR', 'USD'];
-    let activeCurrencyIdx = 0;
+    let activeCurrency = (() => { try { return localStorage.getItem('yas_sa_cur'); } catch (e) { return null; } })() || 'BDT';
     let activeCountryId = null;
+
+    // The switch lives with the Financial Requirements, so the active state is
+    // baked straight into the rebuilt body (no separate sync needed).
+    function currencySwitchHTML(currency) {
+      const btn = (c, label) =>
+        `<button type="button" class="cur-btn${c === currency ? ' active' : ''}" onclick="setCurrency('${c}')">${label}</button>`;
+      return `<div class="cur-switch" role="group" aria-label="Display currency">
+          <span class="cur-switch-label">Show in</span>
+          ${btn('BDT', '৳ BDT')}${btn('SAR', '﷼ SAR')}${btn('USD', '$ USD')}
+        </div>`;
+    }
+    function setCurrency(cur) {
+      if (!rates[cur]) return;
+      activeCurrency = cur;
+      try { localStorage.setItem('yas_sa_cur', cur); } catch (e) {}
+      if (activeCountryId) document.getElementById('modalBody').innerHTML = buildModalBody(activeCountryId, cur);
+    }
+    window.setCurrency = setCurrency;
 
     function formatMoney(bdt, currency) {
       const val = bdt * rates[currency];
@@ -956,7 +978,10 @@
       d.academic.forEach(item => { html += `<li>${item}</li>`; });
       html += `</ul>`;
 
-      html += `<h4>Financial Requirements</h4>`;
+      html += `<div class="finance-head">
+          <h4>Financial Requirements</h4>
+          ${currencySwitchHTML(currency)}
+        </div>`;
       d.finances.forEach(f => {
         let converted = '';
         if (f.bdt && currency !== 'BDT') {
@@ -980,7 +1005,7 @@
       html += `
         <div class="modal-cta">
           <p>Need help preparing these documents?</p>
-          <a href="index.html#contact" class="modal-cta-btn" onclick="closeModal()">
+          <a href="/#contact" class="modal-cta-btn" onclick="closeModal()">
             Get Counseling <i class="fas fa-arrow-right"></i>
           </a>
         </div>`;
@@ -995,7 +1020,7 @@
       document.getElementById('modalFlag').src = `https://flagcdn.com/w160/${country.flag}.png`;
       document.getElementById('modalFlag').alt = country.name;
       document.getElementById('modalTitle').innerHTML = d.title;
-      document.getElementById('modalBody').innerHTML = buildModalBody(id, currencyList[activeCurrencyIdx]);
+      document.getElementById('modalBody').innerHTML = buildModalBody(id, activeCurrency);
       document.getElementById('modalBody').style.opacity = '1';
       document.getElementById('countryModal').style.display = 'block';
       document.body.style.overflow = 'hidden';
@@ -1011,25 +1036,7 @@
       if (e.target === document.getElementById('countryModal')) closeModal();
     });
 
-    // Currency rotation every 8s if modal open
-    setInterval(() => {
-      activeCurrencyIdx = (activeCurrencyIdx + 1) % currencyList.length;
-      const modal = document.getElementById('countryModal');
-      if (modal.style.display === 'block' && activeCountryId) {
-        const body = document.getElementById('modalBody');
-        body.style.opacity = '0';
-        setTimeout(() => {
-          body.innerHTML = buildModalBody(activeCountryId, currencyList[activeCurrencyIdx]);
-          body.style.opacity = '1';
-        }, 300);
-      }
-    }, 8000);
 
-    // Cursor hover effects
-    document.querySelectorAll('a, button, .country-card').forEach(el => {
-      el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; ring.style.opacity='0.5'; });
-      el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; ring.style.opacity='1'; });
-    });
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

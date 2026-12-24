@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { sectors, type WorkItem } from "@/content/portfolio";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Client Work: every live site, grouped by sector.
@@ -44,6 +45,7 @@ const Arrow = () => (
 );
 
 export default function ClientWork({ items }: { items: WorkItem[] }) {
+  const { t: tr } = useI18n();
   // groups in sector order, featured first inside each
   const groups = useMemo(
     () =>
@@ -122,7 +124,7 @@ export default function ClientWork({ items }: { items: WorkItem[] }) {
         {groups.map((g) => (
           <li key={g.id} className="cw-group">
             <div className="cw-group-head">
-              <span className="cw-group-label">{g.label}</span>
+              <span className="cw-group-label">{tr(g.label)}</span>
               <span className="cw-group-count">{pad(g.items.length)}</span>
             </div>
             <ol>
@@ -214,7 +216,7 @@ export default function ClientWork({ items }: { items: WorkItem[] }) {
                 transition={{ duration: 0.3, ease: EASE }}
               >
                 <div className="cw-cap-top">
-                  <span>{sectors.find((s) => s.id === cur.sector)?.label}</span>
+                  <span>{tr(sectors.find((s) => s.id === cur.sector)?.label ?? "")}</span>
                   <span>
                     {pad(active + 1)} / {pad(flat.length)}
                   </span>

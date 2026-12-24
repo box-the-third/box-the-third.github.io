@@ -7,11 +7,57 @@ import { legalDocs, LegalDoc } from "@/content/legal";
 import LegalModal from "@/components/ui/LegalModal";
 import { isGuest, setGuest } from "@/lib/guest";
 import { signInWithGoogle } from "@/lib/oauth";
+import { useI18n } from "@/lib/i18n";
+import PixelField from "@/components/ui/PixelField";
 
-const PERKS = [
-  { b: "Live order status", t: "see every step, no email digging" },
-  { b: "Consultations", t: "book and join from one place" },
-  { b: "Free revisions", t: "always included, request in seconds" },
+type Pick = {
+  key: string;
+  label: string;
+  teaser: string;
+  img: string;
+  /** Opens this service in the #services accordion (same-page). */
+  serviceId?: string;
+  /** Or navigates to this route instead. */
+  href?: string;
+};
+
+// "What do you need help with?" — each pick shows a real screenshot of the work.
+const PICKS: Pick[] = [
+  {
+    key: "websites",
+    label: "Websites",
+    teaser: "High-converting sites, built to rank.",
+    img: "/assets/site_acousticbakery.jpg",
+    serviceId: "portfolio_website",
+  },
+  {
+    key: "cv",
+    label: "CV",
+    teaser: "ATS-ready, recruiter-approved.",
+    img: "/assets/gate_cv.jpg",
+    serviceId: "cv_writing",
+  },
+  {
+    key: "automation",
+    label: "Automation",
+    teaser: "Self-hosted systems that run themselves.",
+    img: "/assets/gate_automation.jpg",
+    href: "/courses/automation/",
+  },
+  {
+    key: "documentation",
+    label: "Documentation",
+    teaser: "SOPs and documents that get a yes.",
+    img: "/assets/site_fawtara.jpg",
+    serviceId: "sop_writing",
+  },
+  {
+    key: "counseling",
+    label: "Counseling",
+    teaser: "A free study-abroad & career plan.",
+    img: "/assets/gate_counseling.jpg",
+    serviceId: "free_counseling",
+  },
 ];
 
 type GateWindow = Window & { lenis?: { stop: () => void; start: () => void } };
@@ -32,14 +78,15 @@ function greetOnce(): string {
 }
 
 /**
- * First thing a signed-out visitor sees on the home page: sign in with Google,
- * use email, or continue as a guest. Guests browse freely, and Temu Bhodbhar
- * (the Guide) invites them to sign in when they reach for a member feature.
+ * First thing a signed-out visitor sees on the home page: a "What do you need
+ * help with?" picker that previews real work, links each pick to its service,
+ * and keeps sign-in at the end for when they want to go through with one.
  *
  * `<html data-gate>` tells the Guide to hold his greeting until we are done.
  */
 export default function WelcomeGate() {
   const { user, loading } = useAuth();
+  const { t } = useI18n();
   const pathname = usePathname();
   const [phase, setPhase] = useState<"pending" | "open" | "done">("pending");
   const [greeting, setGreeting] = useState("Welcome");
@@ -80,6 +127,22 @@ export default function WelcomeGate() {
 
   if (phase !== "open") return null;
 
+  // Pick a service: drop the gate, then open that service (or route to it).
+  const choose = (p: Pick) => {
+    setGuest(true);
+    finish();
+    if (p.href) {
+      window.location.href = p.href;
+      return;
+    }
+    if (p.serviceId) {
+      const id = p.serviceId;
+      requestAnimationFrame(() =>
+        window.dispatchEvent(new CustomEvent("services:open", { detail: { id } }))
+      );
+    }
+  };
+
   const asGuest = () => {
     setGuest(true);
     finish();
@@ -96,57 +159,67 @@ export default function WelcomeGate() {
   };
 
   return (
-    <div className="gate" role="dialog" aria-modal="true" aria-label="Welcome">
-      <div className="login-cta gate-card">
-        <div className="login-cta-copy">
-          <div className="eyebrow" style={{ marginBottom: 18 }}>
-            {greeting}
-          </div>
-          <h2 className="login-cta-title">
-            Your boring things, <em>organized neatly.</em>
-          </h2>
-          <p className="login-cta-sub">
-            Manage your orders, access consultations, and request free revisions in seconds.
-          </p>
-          <ul className="lc-perks">
-            {PERKS.map((p) => (
-              <li key={p.b}>
-                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden>
-                  <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                  <path d="M6 10.4l2.8 2.8L14 7.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>
-                  <b>{p.b}</b> <span className="lc-perk-t">{p.t}</span>
+    <div className="gate" role="dialog" aria-modal="true" aria-label="What do you need help with?">
+      <PixelField className="gate-fx" />
+      <div className="gate-card2">
+        <div className="eyebrow gate-eyebrow">{t(greeting)}</div>
+        <h2 className="gate-title">
+          {t("What do you")} <em>{t("need help with?")}</em>
+        </h2>
+        <p className="gate-sub2">
+          {t("Pick one to see real work, then sign in whenever you want to go through with it.")}
+        </p>
+
+        <div className="gate-picks">
+          {PICKS.map((p) => (
+            <button
+              key={p.key}
+              className="gate-pick"
+              onClick={() => choose(p)}
+              data-cursor="View"
+              aria-label={`${t(p.label)}: ${t(p.teaser)}`}
+            >
+              <span className="gate-pick-shot">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.img} alt={`${p.label} work preview`} loading="eager" />
+                <span className="gate-pick-view" aria-hidden>
+                  {t("View")} ↗
                 </span>
-              </li>
-            ))}
-          </ul>
+              </span>
+              <span className="gate-pick-meta">
+                <b>{t(p.label)}</b>
+                <small>{t(p.teaser)}</small>
+              </span>
+            </button>
+          ))}
         </div>
 
-        <div className="login-cta-actions">
-          <button className="oauth-btn lc-btn" onClick={google} disabled={busy} data-cursor="Google">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
-              <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.3 7.4 24 12 24z" />
-              <path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.4-.4-2.4s.2-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z" />
-              <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.5l4 3.1C6.3 6.8 8.9 4.8 12 4.8z" />
-            </svg>
-            {busy ? "Redirecting…" : "Continue with Google"}
-          </button>
-          <a href="/login/" className="oauth-btn lc-btn gate-email" data-cursor="Email">
-            Create an account with email →
-          </a>
-          <button className="oauth-btn lc-btn gate-skip" onClick={asGuest} data-cursor="Skip">
-            Continue without email
-          </button>
-          <p className="login-cta-consent">
-            By signing in, you agree to our{" "}
+        <div className="gate-foot">
+          <div className="gate-foot-actions">
+            <button className="oauth-btn lc-btn" onClick={google} disabled={busy} data-cursor="Google">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
+                <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.3 7.4 24 12 24z" />
+                <path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.4-.4-2.4s.2-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z" />
+                <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.5l4 3.1C6.3 6.8 8.9 4.8 12 4.8z" />
+              </svg>
+              {busy ? t("Redirecting…") : t("Continue with Google")}
+            </button>
+            <a href="/login/" className="oauth-btn lc-btn gate-email" data-cursor="Email">
+              {t("Email sign-in →")}
+            </a>
+            <button className="oauth-btn lc-btn gate-skip" onClick={asGuest} data-cursor="Skip">
+              {t("Just browsing")}
+            </button>
+          </div>
+          <p className="login-cta-consent gate-consent">
+            {t("By signing in, you agree to our")}{" "}
             <button className="consent-link" onClick={() => setOpenDoc(legalDocs.terms)} data-cursor="View">
-              Terms of Service
+              {t("Terms of Service")}
             </button>{" "}
             &amp;{" "}
             <button className="consent-link" onClick={() => setOpenDoc(legalDocs.privacy)} data-cursor="View">
-              Privacy Policy
+              {t("Privacy Policy")}
             </button>
             .
           </p>

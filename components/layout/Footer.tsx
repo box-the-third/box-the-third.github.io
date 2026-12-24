@@ -1,21 +1,23 @@
 "use client";
 
 import { site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import Magnetic from "@/components/ui/Magnetic";
 import { RevealText } from "@/components/ui/Reveal";
 
 export default function Footer() {
+  const { t } = useI18n();
   const year = new Date().getFullYear();
   return (
     <footer className="footer" id="contact-footer">
       <div className="container">
         <div className="eyebrow" style={{ marginBottom: 24 }}>
-          Let’s build
+          {t("Let’s build")}
         </div>
         <div className="footer-cta">
           <a href="#contact" data-cursor="Say hi">
-            <RevealText text="Let’s work" as="span" /> <br />
-            <RevealText text="together." as="span" delay={0.1} />
+            <RevealText text={t("Let’s work")} as="span" /> <br />
+            <RevealText text={t("together.")} as="span" delay={0.1} />
           </a>
         </div>
 
@@ -28,17 +30,17 @@ export default function Footer() {
                 </a>
               </Magnetic>
             ))}
-            <a href={`mailto:${site.email}`}>Email ↗</a>
+            <a href={`mailto:${site.email}`}>{t("Email")} ↗</a>
           </div>
 
           <div className="footer-meta">
             <a href="#home" className="to-top" data-cursor="Top">
-              ↑ Back to top
+              ↑ {t("Back to top")}
             </a>
             <div style={{ marginTop: 12 }}>
               © {year} {site.name}
               <br />
-              {site.location}
+              {t(site.location)}
             </div>
           </div>
         </div>

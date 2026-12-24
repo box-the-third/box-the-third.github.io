@@ -98,6 +98,18 @@ export const work: WorkItem[] = [
     cover: "/assets/site_acousticbakery.jpg",
   },
   {
+    id: "web-ky",
+    kind: "web",
+    sector: "product",
+    title: "KY",
+    meta: "Arabic ↔ English Translator",
+    year: "2026",
+    featured: true,
+    tags: ["Web", "Bilingual"],
+    link: "https://box-the-third.github.io/ky/",
+    cover: "/assets/site_ky.jpg",
+  },
+  {
     id: "web-alhainai",
     kind: "web",
     sector: "product",
