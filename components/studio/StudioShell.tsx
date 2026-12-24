@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 import { AGENTS, type AgentId } from "@/lib/studio/agents";
 import { BADGES, getGame, levelOf, nextLevelXp, type GameState } from "@/lib/studio/game";
 import { healthCheck, outboxSize } from "@/lib/studio/resilience";
@@ -55,6 +56,7 @@ const unlight = (e: React.MouseEvent<HTMLElement>) => {
 
 export default function StudioShell() {
   const { user, loading } = useAuth();
+  const { t: tr } = useI18n();
   const [view, setView] = useState<View>("cv");
   const [game, setGame] = useState<GameState>({ xp: 0, streak: 0, lastDay: "", runs: {}, badges: [] }); // real value loaded in the effect below (avoids a hydration mismatch)
   const [toast, setToast] = useState("");
@@ -109,21 +111,21 @@ export default function StudioShell() {
       <div className="st-wrap">
         <header className="st-head">
           <div>
-            <p className="st-eyebrow">Agent Studio</p>
-            <h1>Ten agents. One workspace.</h1>
-            <p className="st-sub">{loading ? "…" : user ? "Everything you make syncs to your account." : "Guest mode: work is saved on this device. Sign in to sync across devices."}</p>
+            <p className="st-eyebrow">{tr("Agent Studio")}</p>
+            <h1>{tr("Ten agents. One workspace.")}</h1>
+            <p className="st-sub">{loading ? "…" : user ? tr("Everything you make syncs to your account.") : tr("Guest mode: work is saved on this device. Sign in to sync across devices.")}</p>
           </div>
           <div className="glass-card st-xp" aria-label="progress" onMouseMove={light} onMouseLeave={unlight}>
-            <div className="st-row"><b>Level {lvl}</b><span>{game.xp} XP</span><span>streak {game.streak}d</span></div>
+            <div className="st-row"><b>{tr("Level")} {lvl}</b><span>{game.xp} {tr("XP")}</span><span>{tr("streak")} {game.streak}{tr("d")}</span></div>
             <div className="st-bar"><i style={{ width: `${Math.min(100, (game.xp / nxt) * 100)}%` }} /></div>
-            <div className="st-badges">{game.badges.map((b) => <span key={b} className="st-chip">{BADGES[b].label}</span>)}</div>
+            <div className="st-badges">{game.badges.map((b) => <span key={b} className="st-chip">{tr(BADGES[b].label)}</span>)}</div>
           </div>
         </header>
 
         {(!online || queued > 0) && (
           <div className="st-banner" role="status">
-            {!online ? "Cloud sync is unreachable. You can keep working: everything saves on this device and uploads automatically when the connection returns." : ""}
-            {queued > 0 ? ` ${queued} item(s) waiting to sync.` : ""}
+            {!online ? tr("Cloud sync is unreachable. You can keep working: everything saves on this device and uploads automatically when the connection returns.") : ""}
+            {queued > 0 ? ` ${queued} ${tr("item(s) waiting to sync.")}` : ""}
           </div>
         )}
 
@@ -131,19 +133,19 @@ export default function StudioShell() {
           {AGENTS.map((a, i) => (
             <button key={a.id} className={`glass-card st-agent tone-${a.tone} ${view === a.id ? "on" : ""}`} onClick={() => go(a.id)} aria-pressed={view === a.id} onMouseMove={light} onMouseLeave={unlight} style={{ "--i": i } as React.CSSProperties}>
               <span className="st-ico"><Icon d={a.icon} /></span>
-              <b>{a.name}</b>
-              <small>{a.tagline}</small>
-              {game.runs[a.id] ? <em>{game.runs[a.id]}× used</em> : <em>+{a.xp} XP first run</em>}
+              <b>{tr(a.name)}</b>
+              <small>{tr(a.tagline)}</small>
+              {game.runs[a.id] ? <em>{game.runs[a.id]}× {tr("used")}</em> : <em>+{a.xp} {tr("XP first run")}</em>}
             </button>
           ))}
         </nav>
         <div className="st-tabs">
-          <button className={`st-btn ${view === "plan" ? "" : "ghost"}`} onClick={() => go("plan")}>Revenue planner</button>
-          <button className={`st-btn ${view === "privacy" ? "" : "ghost"}`} onClick={() => go("privacy")}>Privacy and data</button>
+          <button className={`st-btn ${view === "plan" ? "" : "ghost"}`} onClick={() => go("plan")}>{tr("Revenue planner")}</button>
+          <button className={`st-btn ${view === "privacy" ? "" : "ghost"}`} onClick={() => go("privacy")}>{tr("Privacy and data")}</button>
         </div>
 
         <motion.section key={view} className="glass-card st-panel" onMouseMove={light} onMouseLeave={unlight} initial={{ opacity: 0.4, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-          <h2>{cur?.name ?? (view === "plan" ? "Revenue planner" : "Privacy and data")}</h2>
+          <h2>{cur ? tr(cur.name) : view === "plan" ? tr("Revenue planner") : tr("Privacy and data")}</h2>
           <Body view={view} />
           {cur && <FeedbackBox agent={cur.id} />}
         </motion.section>

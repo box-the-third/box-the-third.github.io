@@ -66,7 +66,7 @@ export default function LoginCTA() {
                   <>You&rsquo;re signed in.</>
                 ) : (
                   <>
-                    Your boring things, <em>organized neatly.</em>
+                    Everything you need, <em>in one place.</em>
                   </>
                 )}
               </h2>

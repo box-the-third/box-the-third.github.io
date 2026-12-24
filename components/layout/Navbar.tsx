@@ -10,6 +10,7 @@ import Magnetic from "@/components/ui/Magnetic";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import AuthModal from "@/components/ui/AuthModal";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 import { cartCount, readPending } from "@/lib/cart";
 import { resolvePending } from "@/lib/dashboard";
 import { requestFistBump } from "@/lib/perks";
@@ -22,6 +23,7 @@ export default function Navbar() {
   const [acctOpen, setAcctOpen] = useState(false);
   const [cart, setCart] = useState(0);
   const { session, user, loading, signOut } = useAuth();
+  const { t, locale, toggle: toggleLocale } = useI18n();
 
   // A short, friendly label + initial for the signed-in chip.
   const displayName =
@@ -119,12 +121,12 @@ export default function Navbar() {
           <nav className="nav-links">
             {site.nav.map((item) => (
               <Magnetic key={item.href} strength={0.25}>
-                <a href={toHref(item.href)}>{item.label}</a>
+                <a href={toHref(item.href)}>{t(item.label)}</a>
               </Magnetic>
             ))}
             <div className="nav-dd">
               <a href="/courses/" className="nav-dd-label" data-cursor="Open">
-                Courses
+                {t("Courses")}
                 <span className="nav-dd-caret" aria-hidden>▾</span>
               </a>
               <div className="nav-dd-menu" role="menu">
@@ -166,11 +168,11 @@ export default function Navbar() {
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="nav-account-head">
-                        Signed in as
+                        {t("Signed in as")}
                         <strong>{user.email}</strong>
                       </div>
                       <a href="/dashboard/" role="menuitem" onClick={() => setAcctOpen(false)}>
-                        Your dashboard
+                        {t("Your dashboard")}
                       </a>
                       <button
                         type="button"
@@ -182,7 +184,7 @@ export default function Navbar() {
                         }}
                         data-cursor="Out"
                       >
-                        Sign out
+                        {t("Sign out")}
                       </button>
                     </motion.div>
                   )}
@@ -194,10 +196,20 @@ export default function Navbar() {
                 onClick={() => setAuthOpen(true)}
                 data-cursor="Join"
               >
-                <span>Create account</span>
+                <span>{t("Create account")}</span>
               </button>
             )}
           </nav>
+
+          <button
+            className="nav-lang"
+            onClick={toggleLocale}
+            data-cursor="Lang"
+            aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+            title={locale === "ar" ? "English" : "العربية"}
+          >
+            {locale === "ar" ? "EN" : "ع"}
+          </button>
 
           <a
             href="/dashboard/"
@@ -241,12 +253,12 @@ export default function Navbar() {
             {site.nav.map((item, i) => (
               <a key={item.href} href={toHref(item.href)} onClick={() => setOpen(false)}>
                 <span>0{i + 1}</span>
-                {item.label}
+                {t(item.label)}
               </a>
             ))}
             <a href="/courses/" onClick={() => setOpen(false)}>
               <span>0{site.nav.length + 1}</span>
-              Courses
+              {t("Courses")}
             </a>
             {courses.map((c) => (
               <a
@@ -267,7 +279,7 @@ export default function Navbar() {
                   style={{ color: "var(--accent)" }}
                 >
                   <span>→</span>
-                  Your dashboard
+                  {t("Your dashboard")}
                 </a>
                 <a
                   href="#signout"
@@ -278,7 +290,7 @@ export default function Navbar() {
                   }}
                 >
                   <span>⎋</span>
-                  Sign out
+                  {t("Sign out")}
                 </a>
               </>
             ) : loading ? null : (
@@ -291,9 +303,19 @@ export default function Navbar() {
                 style={{ color: "var(--accent)" }}
               >
                 <span>→</span>
-                Create account
+                {t("Create account")}
               </a>
             )}
+            <button
+              className="mobile-lang"
+              onClick={() => {
+                setOpen(false);
+                toggleLocale();
+              }}
+            >
+              <span>🌐</span>
+              {locale === "ar" ? "English" : "العربية"}
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

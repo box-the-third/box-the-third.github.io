@@ -15,6 +15,7 @@ import {
 } from "framer-motion";
 import { work, WorkItem, WorkCategory } from "@/content/portfolio";
 import { youTubeThumb, youTubeEmbed, cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 import { RevealText } from "@/components/ui/Reveal";
 import ClientWork from "@/components/sections/ClientWork";
 
@@ -94,6 +95,7 @@ function WorkCard({
   onOpen: () => void;
   still: boolean;
 }) {
+  const { t: tr } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [delay, setDelay] = useState(0);
 
@@ -166,7 +168,7 @@ function WorkCard({
 
       <div className="work-overlay">
         <motion.div className="work-top" variants={still ? undefined : lineV}>
-          <span className="work-kind">{kindLabel[item.kind]}</span>
+          <span className="work-kind">{tr(kindLabel[item.kind])}</span>
           {item.year && <span className="work-year">{item.year}</span>}
         </motion.div>
         <div className="work-info">
@@ -195,6 +197,7 @@ function WorkCard({
 }
 
 export default function Work() {
+  const { t: tr } = useI18n();
   const [filter, setFilter] = useState<FilterId>("all");
   const [active, setActive] = useState<WorkItem | null>(null);
   // The server can't know the motion preference, so the first client render must match its
@@ -243,12 +246,12 @@ export default function Work() {
         <div className="work-head">
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>
-              Selected Work
+              {tr("Selected Work")}
             </div>
             <h2 className="sec-title">
-              <RevealText text="Things I’ve" as="span" />{" "}
+              <RevealText text={tr("Things I’ve")} as="span" />{" "}
               <em>
-                <RevealText text="made." as="span" delay={0.08} />
+                <RevealText text={tr("made.")} as="span" delay={0.08} />
               </em>
             </h2>
           </div>
@@ -257,9 +260,10 @@ export default function Work() {
         {/* ── Client work ── */}
         <div className="work-part">
           <div className="work-part-head">
-            <h3 className="work-part-title">Client work</h3>
+            <h3 className="work-part-title">{tr("Client work")}</h3>
             <p className="work-part-sub">
-              {clientSites.length} live sites, grouped by what they do. Pick one to open it.
+              {clientSites.length}{" "}
+              {tr("live sites, grouped by what they do. Pick one to open it.")}
             </p>
           </div>
           <ClientWork items={clientSites} />
@@ -268,7 +272,7 @@ export default function Work() {
         {/* ── Personal work ── */}
         <div className="work-part" id="personal-work">
           <div className="work-part-head">
-            <h3 className="work-part-title">Personal work</h3>
+            <h3 className="work-part-title">{tr("Personal work")}</h3>
             <div className="work-filter-row" role="group" aria-label="Filter personal work">
               {(["all", ...PERSONAL] as FilterId[]).map((k) => (
                 <button
@@ -278,7 +282,7 @@ export default function Work() {
                   aria-pressed={filter === k}
                   data-cursor="Filter"
                 >
-                  {k === "all" ? "All" : kindLabel[k]}
+                  {k === "all" ? tr("All") : tr(kindLabel[k])}
                 </button>
               ))}
             </div>

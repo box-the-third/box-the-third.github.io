@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import Magnetic from "@/components/ui/Magnetic";
 
 // WebGL is client-only; skip it during static export prerender.
@@ -38,6 +39,7 @@ const GREETINGS = [
 ] as const;
 
 export default function Hero() {
+  const { t } = useI18n();
   const [wi, setWi] = useState(0);
   const [gi, setGi] = useState(0);
   const [gShow, setGShow] = useState(true);
@@ -130,12 +132,12 @@ export default function Hero() {
         >
           <span className="line-mask">
             <motion.span style={{ display: "block" }} variants={line}>
-              I build brands
+              {t("I build brands")}
             </motion.span>
           </span>
           <span className="line-mask">
             <motion.span style={{ display: "block" }} variants={line}>
-              that convert with
+              {t("that convert with")}
             </motion.span>
           </span>
           <span className="line-mask">
@@ -153,7 +155,7 @@ export default function Hero() {
                     transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     style={{ display: "inline-block" }}
                   >
-                    {site.heroWords[wi]}
+                    {t(site.heroWords[wi])}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -167,16 +169,16 @@ export default function Hero() {
           animate={ready ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.7 }}
         >
-          <p className="hero-p">{site.intro}</p>
+          <p className="hero-p">{t(site.intro)}</p>
           <div className="hero-cta">
             <Magnetic>
               <a href="#work" className="btn solid" data-cursor="View">
-                <span>See my work</span>
+                <span>{t("See my work")}</span>
               </a>
             </Magnetic>
             <Magnetic>
               <a href="#contact" className="btn" data-cursor="Talk">
-                <span>Start a project</span>
+                <span>{t("Start a project")}</span>
               </a>
             </Magnetic>
           </div>
@@ -184,7 +186,7 @@ export default function Hero() {
       </div>
 
       <div className="hero-scroll">
-        Scroll
+        {t("Scroll")}
         <span className="bar" />
       </div>
     </section>

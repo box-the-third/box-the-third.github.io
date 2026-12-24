@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 import {
   getProfile,
   getSelections,
@@ -40,6 +41,7 @@ const FORMSPREE = "https://formspree.io/f/mjkarwza";
 
 export default function DashboardPage() {
   const { user, loading, signOut } = useAuth();
+  const { t: tr } = useI18n();
 
   const [loadingCart, setLoadingCart] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export default function DashboardPage() {
         if (!touched.current) setMessage(buildTemplate(list, prof?.full_name || ""));
       } catch (e) {
         console.error("[dashboard] load failed", e);
-        if (alive) setLoadError("We couldn't load your dashboard. Please refresh and try again.");
+        if (alive) setLoadError(tr("We couldn't load your dashboard. Please refresh and try again."));
       } finally {
         if (alive) setLoadingCart(false);
       }
@@ -160,11 +162,11 @@ export default function DashboardPage() {
   async function sendRequest() {
     if (!user) return;
     if (!message.trim()) {
-      setStatus({ kind: "err", msg: "Please write a short message first." });
+      setStatus({ kind: "err", msg: tr("Please write a short message first.") });
       return;
     }
     setSending(true);
-    setStatus({ kind: "", msg: "Sending your request…" });
+    setStatus({ kind: "", msg: tr("Sending your request…") });
 
     const fd = new FormData();
     fd.append("name", profile?.full_name || "");
@@ -190,7 +192,7 @@ export default function DashboardPage() {
     } catch {
       setStatus({
         kind: "err",
-        msg: "Could not send via email. Please try the WhatsApp button instead.",
+        msg: tr("Could not send via email. Please try the WhatsApp button instead."),
       });
     } finally {
       setSending(false);
@@ -200,7 +202,7 @@ export default function DashboardPage() {
   function sendWhatsApp() {
     if (!user) return;
     if (!message.trim()) {
-      setStatus({ kind: "err", msg: "Please write a short message first." });
+      setStatus({ kind: "err", msg: tr("Please write a short message first.") });
       return;
     }
     window.open(
@@ -236,7 +238,7 @@ export default function DashboardPage() {
       <section className="section glass-dash" id="dashboard">
         <GlassScene />
         <div className="container">
-          <div className="dash-loading">Loading your dashboard…</div>
+          <div className="dash-loading">{tr("Loading your dashboard…")}</div>
         </div>
       </section>
     );
@@ -245,22 +247,22 @@ export default function DashboardPage() {
   const accountCard = (
     <div className="glass-card dash-card">
       <div className="dash-card-label">
-        <span className="svc-step-n">01</span> Account
+        <span className="svc-step-n">01</span> {tr("Account")}
       </div>
       <div className="dash-profile">
         <div className="dash-profile-row">
-          <span className="dash-profile-k">Name</span>
-          <span className="dash-profile-v">{profile?.full_name || "Not set"}</span>
+          <span className="dash-profile-k">{tr("Name")}</span>
+          <span className="dash-profile-v">{profile?.full_name || tr("Not set")}</span>
         </div>
         <div className="dash-profile-row">
-          <span className="dash-profile-k">Email</span>
+          <span className="dash-profile-k">{tr("Email")}</span>
           <span className="dash-profile-v">{user.email}</span>
         </div>
         <div className="dash-profile-row">
-          <span className="dash-profile-k">Member since</span>
+          <span className="dash-profile-k">{tr("Member since")}</span>
           <span className="dash-profile-v">
             {user.created_at
-              ? new Date(user.created_at).toLocaleDateString("en-US", {
+              ? new Date(user.created_at).toLocaleDateString(tr("en-US"), {
                   month: "long",
                   year: "numeric",
                 })
@@ -269,7 +271,7 @@ export default function DashboardPage() {
         </div>
       </div>
       <button className="btn dash-signout glass-btn" onClick={signOut} data-cursor="Out">
-        <span>Sign out</span>
+        <span>{tr("Sign out")}</span>
       </button>
     </div>
   );
@@ -277,13 +279,13 @@ export default function DashboardPage() {
   const cartCard = (
     <div className="glass-card dash-card">
       <div className="dash-card-label">
-        <span className="svc-step-n">02</span> Your cart
+        <span className="svc-step-n">02</span> {tr("Your cart")}
       </div>
       {loadingCart ? (
-        <div className="dash-empty">Loading your cart…</div>
+        <div className="dash-empty">{tr("Loading your cart…")}</div>
       ) : cart.length === 0 ? (
         <div className="dash-empty">
-          Your cart is empty. <a href="/#services">Browse services</a> to add one.
+          {tr("Your cart is empty.")} <a href="/#services">{tr("Browse services")}</a> {tr("to add one.")}
         </div>
       ) : (
         <ul className="dash-cart">
@@ -297,13 +299,13 @@ export default function DashboardPage() {
                 <span className="dash-cart-price">
                   {formatPrice(Number(s.packages?.price_bdt || 0), "USD")}
                 </span>
-                <span className={`dash-badge ${s.status}`}>{s.status.replace(/_/g, " ")}</span>
+                <span className={`dash-badge ${s.status}`}>{tr(s.status.replace(/_/g, " "))}</span>
                 <button
                   className="dash-remove"
                   onClick={() => handleRemove(s.id)}
                   disabled={removingId === s.id}
-                  aria-label="Remove from cart"
-                  title="Remove from cart"
+                  aria-label={tr("Remove from cart")}
+                  title={tr("Remove from cart")}
                 >
                   ✕
                 </button>
@@ -314,13 +316,13 @@ export default function DashboardPage() {
       )}
       {discountBdt > 0 && (
         <div className="dash-bump">
-          <span>👊 Fist-bump discount, {BUMP.pct}% off</span>
+          <span>👊 {tr("Fist-bump discount,")} {BUMP.pct}% {tr("off")}</span>
           <strong>−{formatPrice(discountBdt, "USD")}</strong>
         </div>
       )}
       {cart.length > 0 && tab === "cart" && (
         <button className="btn solid glass-cta" onClick={() => setTab("request")} data-cursor="Next">
-          <span>Send request →</span>
+          <span>{tr("Send request →")}</span>
         </button>
       )}
     </div>
@@ -331,45 +333,43 @@ export default function DashboardPage() {
       <div className="dash-thankyou-mark" aria-hidden>
         ✓
       </div>
-      <h3>Thank you{firstName ? `, ${firstName}` : ""}.</h3>
+      <h3>{tr("Thank you")}{firstName ? `, ${firstName}` : ""}.</h3>
       <p>
         {sent === "whatsapp"
-          ? "Your request is ready in WhatsApp — hit send there and Nahiyan will get back to you."
-          : "Your request is on its way."}{" "}
-        Nahiyan reviews every request personally and replies over email or WhatsApp, usually
-        within 24 hours.
+          ? tr("Your request is ready in WhatsApp — hit send there and Nahiyan will get back to you.")
+          : tr("Your request is on its way.")}{" "}
+        {tr("Nahiyan reviews every request personally and replies over email or WhatsApp, usually within 24 hours.")}
       </p>
       <button className="btn solid" onClick={backToDashboard} data-cursor="Back">
-        <span>← Back to your dashboard</span>
+        <span>← {tr("Back to your dashboard")}</span>
       </button>
     </div>
   ) : (
     <div className="glass-card dash-card dash-request-card">
       <div className="dash-card-label">
-        <span className="svc-step-n">03</span> Send your request
+        <span className="svc-step-n">03</span> {tr("Send your request")}
       </div>
       {discountBdt > 0 && (
         <p className="dash-bump-note">
-          👊 Your {BUMP.pct}% fist-bump discount is locked in. Send this request to use it: you&apos;ll
-          save {formatPrice(discountBdt, "USD")}.
+          👊 {tr("Your")} {BUMP.pct}% {tr("fist-bump discount is locked in. Send this request to use it: you'll save")}{" "}
+          {formatPrice(discountBdt, "USD")}.
         </p>
       )}
       <p className="dash-hint">
-        Tell Nahiyan what you need and why. He reviews every request personally and replies over
-        email or WhatsApp.
+        {tr("Tell Nahiyan what you need and why. He reviews every request personally and replies over email or WhatsApp.")}
       </p>
 
       <div className="field">
-        <label htmlFor="req-profession">What are you applying for? (optional)</label>
+        <label htmlFor="req-profession">{tr("What are you applying for? (optional)")}</label>
         <input
           id="req-profession"
           value={profession}
           onChange={(e) => setProfession(e.target.value)}
-          placeholder="e.g. Software Engineer role, Master's in the UK"
+          placeholder={tr("e.g. Software Engineer role, Master's in the UK")}
         />
       </div>
       <div className="field">
-        <label htmlFor="req-message">Your message</label>
+        <label htmlFor="req-message">{tr("Your message")}</label>
         <textarea
           id="req-message"
           value={message}
@@ -377,17 +377,17 @@ export default function DashboardPage() {
             touched.current = true;
             setMessage(e.target.value);
           }}
-          placeholder="Add a service to your cart, then tell Nahiyan a bit about your goal."
+          placeholder={tr("Add a service to your cart, then tell Nahiyan a bit about your goal.")}
           style={{ minHeight: 200 }}
         />
       </div>
 
       <div className="dash-req-actions">
         <button className="btn solid" onClick={sendRequest} disabled={sending} data-cursor="Send">
-          <span>{sending ? "Sending…" : "Send request →"}</span>
+          <span>{sending ? tr("Sending…") : tr("Send request →")}</span>
         </button>
         <button className="btn dash-wa" onClick={sendWhatsApp} data-cursor="WhatsApp">
-          <span>Send on WhatsApp</span>
+          <span>{tr("Send on WhatsApp")}</span>
         </button>
         <button
           className="dash-reset"
@@ -396,7 +396,7 @@ export default function DashboardPage() {
             setMessage(buildTemplate(cart, profile?.full_name || ""));
           }}
         >
-          Reset template
+          {tr("Reset template")}
         </button>
       </div>
       {status.msg && <p className={`form-status ${status.kind}`}>{status.msg}</p>}
@@ -419,10 +419,10 @@ export default function DashboardPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="dash-logo" src="/assets/yasnav.png" alt="YAS Beyond Education" />
               <div className="eyebrow" style={{ marginTop: 20, marginBottom: 16 }}>
-                Client Dashboard
+                {tr("Client Dashboard")}
               </div>
               <h1 className="sec-title">
-                Welcome back{firstName ? <>, <em>{firstName}.</em></> : <em>.</em>}
+                {tr("Welcome back")}{firstName ? <>, <em>{firstName}.</em></> : <em>.</em>}
               </h1>
             </div>
           </div>
@@ -446,7 +446,7 @@ export default function DashboardPage() {
               )}
               <span className="glass-tab-inner">
                 {t.icon}
-                {t.label}
+                {tr(t.label)}
                 {t.id === "cart" && cart.length > 0 && (
                   <span className="glass-tab-count">{cart.length}</span>
                 )}
@@ -467,30 +467,30 @@ export default function DashboardPage() {
               <>
                 <div className="glass-stats">
                   <StatsCard
-                    title="In your cart"
+                    title={tr("In your cart")}
                     value={loadingCart ? "…" : cart.length}
-                    note={cart.length ? "services selected" : "add a service"}
+                    note={cart.length ? tr("services selected") : tr("add a service")}
                     icon={<BagIcon />}
                     tone="teal"
                   />
                   <StatsCard
-                    title="Cart total"
+                    title={tr("Cart total")}
                     value={loadingCart ? "…" : formatPrice(totalBdt - discountBdt, "USD")}
-                    note={discountBdt > 0 ? `USD, ${BUMP.pct}% fist-bump discount applied` : "USD, before discounts"}
+                    note={discountBdt > 0 ? `USD, ${BUMP.pct}% ${tr("fist-bump discount applied")}` : tr("USD, before discounts")}
                     icon={<CoinIcon />}
                     tone="amber"
                   />
                   <StatsCard
-                    title="Awaiting request"
+                    title={tr("Awaiting request")}
                     value={loadingCart ? "…" : awaiting}
-                    note={awaiting ? "ready to send" : "nothing pending"}
+                    note={awaiting ? tr("ready to send") : tr("nothing pending")}
                     icon={<ClockIcon />}
                     tone="violet"
                   />
                   <StatsCard
-                    title="Contacted"
+                    title={tr("Contacted")}
                     value={loadingCart ? "…" : contacted}
-                    note="reply within 24h"
+                    note={tr("reply within 24h")}
                     icon={<ChatIcon />}
                     tone="emerald"
                   />
@@ -499,20 +499,20 @@ export default function DashboardPage() {
                   {cartCard}
                   <div className="glass-card dash-card glass-next">
                     <div className="dash-card-label">
-                      <span className="svc-step-n">→</span> Next step
+                      <span className="svc-step-n">→</span> {tr("Next step")}
                     </div>
                     <p className="dash-hint">
                       {cart.length
-                        ? "Your plans are in the cart. Tell Nahiyan your goal and timeline; he replies personally, usually within 24 hours."
-                        : "Pick a service to get started. Everything you add lands here."}
+                        ? tr("Your plans are in the cart. Tell Nahiyan your goal and timeline; he replies personally, usually within 24 hours.")
+                        : tr("Pick a service to get started. Everything you add lands here.")}
                     </p>
                     {cart.length ? (
                       <button className="btn solid" onClick={() => setTab("request")} data-cursor="Go">
-                        <span>Write your request →</span>
+                        <span>{tr("Write your request →")}</span>
                       </button>
                     ) : (
                       <a className="btn solid" href="/#services" data-cursor="Browse">
-                        <span>Browse services →</span>
+                        <span>{tr("Browse services →")}</span>
                       </a>
                     )}
                   </div>

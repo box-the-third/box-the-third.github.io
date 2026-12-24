@@ -2,19 +2,21 @@
 
 import { useState } from "react";
 import { site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
 import Magnetic from "@/components/ui/Magnetic";
 
 type Status = { type: "idle" | "ok" | "err" | "loading"; msg: string };
 
 export default function Contact() {
+  const { t } = useI18n();
   const [status, setStatus] = useState<Status>({ type: "idle", msg: "" });
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    setStatus({ type: "loading", msg: "Sending…" });
+    setStatus({ type: "loading", msg: t("Sending…") });
     try {
       const res = await fetch(site.formspreeEndpoint, {
         method: "POST",
@@ -22,13 +24,13 @@ export default function Contact() {
         headers: { Accept: "application/json" },
       });
       if (res.ok) {
-        setStatus({ type: "ok", msg: "Thanks, I’ll get back to you within 24 hours." });
+        setStatus({ type: "ok", msg: t("Thanks, I’ll get back to you within 24 hours.") });
         form.reset();
       } else {
-        setStatus({ type: "err", msg: "Something went wrong. Please email me directly." });
+        setStatus({ type: "err", msg: t("Something went wrong. Please email me directly.") });
       }
     } catch {
-      setStatus({ type: "err", msg: "Network error. Please email me directly." });
+      setStatus({ type: "err", msg: t("Network error. Please email me directly.") });
     }
   }
 
@@ -36,35 +38,36 @@ export default function Contact() {
     <section className="section" id="contact">
       <div className="container">
         <div className="eyebrow" style={{ marginBottom: 18 }}>
-          Contact
+          {t("Contact")}
         </div>
         <h2 className="sec-title">
-          <RevealText text="Ready to" as="span" />{" "}
+          <RevealText text={t("Ready to")} as="span" />{" "}
           <em>
-            <RevealText text="get started?" as="span" delay={0.08} />
+            <RevealText text={t("get started?")} as="span" delay={0.08} />
           </em>
         </h2>
 
         <div className="contact-grid">
           <Reveal>
             <p className="contact-lead">
-              Have a project, a brand to grow, or an application to nail? Tell me what
-              you’re working on, the first consultation is always free.
+              {t(
+                "Have a project, a brand to grow, or an application to nail? Tell me what you’re working on, the first consultation is always free."
+              )}
             </p>
             <div className="contact-list">
               <div className="contact-row">
-                <span className="k">Email</span>
+                <span className="k">{t("Email")}</span>
                 <a href={`mailto:${site.email}`} data-cursor="Copy">
                   {site.email}
                 </a>
               </div>
               <div className="contact-row">
-                <span className="k">Phone</span>
+                <span className="k">{t("Phone")}</span>
                 <a href={`tel:${site.phone}`}>{site.phone}</a>
               </div>
               <div className="contact-row">
-                <span className="k">Location</span>
-                <span>{site.location}</span>
+                <span className="k">{t("Location")}</span>
+                <span>{t(site.location)}</span>
               </div>
               {site.socials.map((s) => (
                 <div className="contact-row" key={s.href}>
@@ -80,11 +83,11 @@ export default function Contact() {
           <Reveal delay={0.1}>
             <form onSubmit={onSubmit}>
               <div className="field">
-                <label htmlFor="name">Your name</label>
-                <input id="name" name="name" required placeholder="Jane Doe" />
+                <label htmlFor="name">{t("Your name")}</label>
+                <input id="name" name="name" required placeholder={t("Jane Doe")} />
               </div>
               <div className="field">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t("Email")}</label>
                 <input
                   id="email"
                   name="email"
@@ -94,20 +97,20 @@ export default function Contact() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="subject">What do you need?</label>
+                <label htmlFor="subject">{t("What do you need?")}</label>
                 <input
                   id="subject"
                   name="subject"
-                  placeholder="UGC campaign, website, CV, SOP…"
+                  placeholder={t("UGC campaign, website, CV, SOP…")}
                 />
               </div>
               <div className="field">
-                <label htmlFor="message">Message</label>
+                <label htmlFor="message">{t("Message")}</label>
                 <textarea
                   id="message"
                   name="message"
                   required
-                  placeholder="Tell me a bit about your project…"
+                  placeholder={t("Tell me a bit about your project…")}
                 />
               </div>
               <Magnetic>
@@ -118,7 +121,7 @@ export default function Contact() {
                   data-cursor="Send"
                 >
                   <span>
-                    {status.type === "loading" ? "Sending…" : "Send message →"}
+                    {status.type === "loading" ? t("Sending…") : t("Send message →")}
                   </span>
                 </button>
               </Magnetic>

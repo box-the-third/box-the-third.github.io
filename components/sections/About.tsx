@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { site } from "@/content/site";
+import { useI18n } from "@/lib/i18n";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
 import StatCounter from "@/components/ui/StatCounter";
 
@@ -27,6 +28,7 @@ const PHOTO = {
 };
 
 function Portrait() {
+  const { t } = useI18n();
   const frame = useRef<HTMLDivElement>(null);
   // Server can't know the motion preference; switch after mount so hydration matches.
   const prefersStill = useReducedMotion() ?? false;
@@ -73,7 +75,7 @@ function Portrait() {
         />
       </motion.div>
       <motion.div className="about-tag" style={still ? undefined : { x: capX }}>
-        <span>Founder</span>
+        <span>{t("Founder")}</span>
         <b>{site.brand}</b>
       </motion.div>
     </div>
@@ -81,6 +83,7 @@ function Portrait() {
 }
 
 export default function About() {
+  const { t } = useI18n();
   return (
     <section className="section" id="about" style={{ background: "var(--bg-2)" }}>
       <div className="container">
@@ -91,21 +94,22 @@ export default function About() {
 
           <div className="about-body">
             <div className="eyebrow" style={{ marginBottom: 18 }}>
-              About
+              {t("About")}
             </div>
             <h2 className="sec-title about-title">
-              <RevealText text="Marketing meets" as="span" />
+              <RevealText text={t("Marketing meets")} as="span" />
               <br />
               <em>
-                <RevealText text="engineering." as="span" delay={0.08} />
+                <RevealText text={t("engineering.")} as="span" delay={0.08} />
               </em>
             </h2>
             <Reveal delay={0.1}>
-              <p>{site.intro}</p>
+              <p>{t(site.intro)}</p>
               <p>
-                Founder of {site.brand}. From high-converting frontends to UGC video
-                campaigns and AI-assisted automation, I turn strategy into systems that
-                actually move numbers, for students, brands and myself.
+                {t("Founder of")} {site.brand}.{" "}
+                {t(
+                  "From high-converting frontends to UGC video campaigns and AI-assisted automation, I turn strategy into systems that actually move numbers, for students, brands and myself."
+                )}
               </p>
             </Reveal>
 
@@ -113,7 +117,7 @@ export default function About() {
               {site.credentials.map((c, i) => (
                 <li key={c} className="cred">
                   <span className="idx">0{i + 1}</span>
-                  {c}
+                  {t(c)}
                 </li>
               ))}
             </ul>
@@ -127,7 +131,7 @@ export default function About() {
                   className="btn solid"
                   data-cursor="Open"
                 >
-                  <span>Download CV ↓</span>
+                  <span>{t("Download CV ↓")}</span>
                 </a>
                 <a
                   href="/assets/Nahiyan-IbnErshad-1730667985914-Psychometric.pdf"
@@ -136,7 +140,7 @@ export default function About() {
                   className="btn"
                   data-cursor="Open"
                 >
-                  <span>Psychometrics ↗</span>
+                  <span>{t("Psychometrics ↗")}</span>
                 </a>
               </div>
             </Reveal>
@@ -149,7 +153,7 @@ export default function About() {
               <div className="num">
                 <StatCounter value={s.value} suffix={s.suffix} />
               </div>
-              <div className="lbl">{s.label}</div>
+              <div className="lbl">{t(s.label)}</div>
             </Reveal>
           ))}
         </div>
