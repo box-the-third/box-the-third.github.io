@@ -11,6 +11,7 @@ export const site = {
   location: "Dhaka, Bangladesh",
   email: "nahiyanibnershad@gmail.com",
   phone: "+8801300984267",
+  phoneSA: "+966596516059", // Saudi Arabia — call / WhatsApp for consultations
   url: "https://box-the-third.github.io",
   cv: "/assets/Nahiyan_TechCV_2027.pdf",
 
