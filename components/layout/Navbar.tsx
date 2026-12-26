@@ -104,7 +104,7 @@ export default function Navbar() {
     <>
       <header className={cn("nav", scrolled && "scrolled", hidden && "hidden")}>
         <a href={onHome ? "#home" : "/"} className="nav-logo" data-cursor="Top">
-          {site.shortName}
+          {t(site.shortName)}
           <span>.</span>
         </a>
 

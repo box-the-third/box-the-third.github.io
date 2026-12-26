@@ -7,6 +7,7 @@ import { legalDocs, LegalDoc } from "@/content/legal";
 import LegalModal from "@/components/ui/LegalModal";
 import Magnetic from "@/components/ui/Magnetic";
 import { Reveal } from "@/components/ui/Reveal";
+import { useI18n } from "@/lib/i18n";
 
 const DASHBOARD = "/dashboard/";
 
@@ -25,6 +26,7 @@ const Check = () => (
 
 /** Premium monochrome sign-in card near the top of the page body. */
 export default function LoginCTA() {
+  const { t } = useI18n();
   const { user, loading } = useAuth();
   const signedIn = !!user;
   const [busy, setBusy] = useState(false);
@@ -59,21 +61,21 @@ export default function LoginCTA() {
             <span className="lc-light" aria-hidden />
             <div className="login-cta-copy">
               <div className="eyebrow" style={{ marginBottom: 18 }}>
-                Welcome back
+                {t("Welcome back")}
               </div>
               <h2 className="login-cta-title">
                 {signedIn ? (
-                  <>You&rsquo;re signed in.</>
+                  <>{t("You’re signed in.")}</>
                 ) : (
                   <>
-                    Everything you need, <em>in one place.</em>
+                    {t("Everything you need,")} <em>{t("in one place.")}</em>
                   </>
                 )}
               </h2>
               <p className="login-cta-sub">
                 {signedIn
-                  ? "Jump back into your dashboard to see your orders, consultations and revisions."
-                  : "Manage your orders, access consultations, and request free revisions in seconds."}
+                  ? t("Jump back into your dashboard to see your orders, consultations and revisions.")
+                  : t("Manage your orders, access consultations, and request free revisions in seconds.")}
               </p>
               {!signedIn && (
                 <ul className="lc-perks">
@@ -81,7 +83,7 @@ export default function LoginCTA() {
                     <li key={p.b}>
                       <Check />
                       <span>
-                        <b>{p.b}</b> {p.t}
+                        <b>{t(p.b)}</b> {t(p.t)}
                       </span>
                     </li>
                   ))}
@@ -93,7 +95,7 @@ export default function LoginCTA() {
               {loading ? null : signedIn ? (
                 <Magnetic>
                   <a href={DASHBOARD} className="oauth-btn lc-btn" data-cursor="Open">
-                    Go to dashboard →
+                    {t("Go to dashboard →")}
                   </a>
                 </Magnetic>
               ) : (
@@ -103,7 +105,7 @@ export default function LoginCTA() {
                       <path d="M10 2l6 2.4v4.7c0 4-2.5 6.9-6 8.4-3.5-1.5-6-4.4-6-8.4V4.4L10 2z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
                       <path d="M7.2 10l2 2 3.6-3.8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Secure 1-click access
+                    {t("Secure 1-click access")}
                   </div>
                   <button
                     className="oauth-btn lc-btn"
@@ -117,19 +119,19 @@ export default function LoginCTA() {
                       <path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.4-.4-2.4s.2-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z" />
                       <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.5l4 3.1C6.3 6.8 8.9 4.8 12 4.8z" />
                     </svg>
-                    {busy ? "Redirecting…" : "Continue with Google"}
+                    {busy ? t("Redirecting…") : t("Continue with Google")}
                   </button>
                   <a href="/login/" className="login-cta-alt" data-cursor="Email">
-                    Or continue with email →
+                    {t("Or continue with email →")}
                   </a>
                   <p className="login-cta-consent">
-                    By continuing, you agree to our{" "}
+                    {t("By continuing, you agree to our")}{" "}
                     <button
                       className="consent-link"
                       onClick={() => setOpenDoc(legalDocs.terms)}
                       data-cursor="View"
                     >
-                      Terms of Service
+                      {t("Terms of Service")}
                     </button>{" "}
                     &amp;{" "}
                     <button
@@ -137,7 +139,7 @@ export default function LoginCTA() {
                       onClick={() => setOpenDoc(legalDocs.privacy)}
                       data-cursor="View"
                     >
-                      Privacy Policy
+                      {t("Privacy Policy")}
                     </button>
                     .
                   </p>

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { faqs } from "@/content/faq";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
+import { useI18n } from "@/lib/i18n";
 
 export default function Faq() {
+  const { t } = useI18n();
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -14,18 +16,18 @@ export default function Faq() {
         <div className="faq-layout">
           <div className="faq-head">
             <div className="eyebrow" style={{ marginBottom: 18 }}>
-              FAQ
+              {t("FAQ")}
             </div>
             <h2 className="sec-title">
-              <RevealText text="Good" as="span" />{" "}
+              <RevealText text={t("Good")} as="span" />{" "}
               <em>
-                <RevealText text="questions." as="span" delay={0.08} />
+                <RevealText text={t("questions.")} as="span" delay={0.08} />
               </em>
             </h2>
             <p className="sec-sub" style={{ marginTop: 18 }}>
-              Everything you might want to know before we start. Still curious?{" "}
+              {t("Everything you might want to know before we start. Still curious?")}{" "}
               <a href="#contact" className="faq-inline-link" data-cursor="Ask">
-                Just ask →
+                {t("Just ask →")}
               </a>
             </p>
           </div>
@@ -43,7 +45,7 @@ export default function Faq() {
                       data-cursor={isOpen ? "Close" : "Open"}
                     >
                       <span className="faq-index">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="faq-q-text">{item.q}</span>
+                      <span className="faq-q-text">{t(item.q)}</span>
                       <span className="faq-toggle" aria-hidden>
                         <span />
                         <span />
@@ -60,7 +62,7 @@ export default function Faq() {
                           style={{ overflow: "hidden" }}
                         >
                           <p className="faq-a">
-                            {item.a}
+                            {t(item.a)}
                             {item.link && (
                               <>
                                 {" "}

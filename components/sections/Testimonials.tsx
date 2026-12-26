@@ -2,6 +2,7 @@
 
 import { testimonials } from "@/content/services";
 import { Reveal, RevealText } from "@/components/ui/Reveal";
+import { useI18n } from "@/lib/i18n";
 
 function initials(name: string) {
   return name
@@ -13,33 +14,34 @@ function initials(name: string) {
 }
 
 export default function Testimonials() {
+  const { t: tr } = useI18n();
   return (
     <section className="section" id="testimonials" style={{ background: "var(--bg-2)" }}>
       <div className="container">
         <div className="eyebrow" style={{ marginBottom: 18 }}>
-          Social Proof
+          {tr("Social Proof")}
         </div>
         <h2 className="sec-title">
-          <RevealText text="What clients" as="span" />{" "}
+          <RevealText text={tr("What clients")} as="span" />{" "}
           <em>
-            <RevealText text="say." as="span" delay={0.08} />
+            <RevealText text={tr("say.")} as="span" delay={0.08} />
           </em>
         </h2>
 
         <div className="testi-grid">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.name} delay={(i % 4) * 0.06}>
+          {testimonials.map((item, i) => (
+            <Reveal key={item.name} delay={(i % 4) * 0.06}>
               <figure className="testi">
                 <div className="stars">★★★★★</div>
                 <blockquote>
-                  <p>“{t.quote}”</p>
+                  <p>“{tr(item.quote)}”</p>
                 </blockquote>
                 <figcaption className="who">
-                  <span className="avatar">{initials(t.name)}</span>
+                  <span className="avatar">{initials(item.name)}</span>
                   <span>
-                    <span className="name">{t.name}</span>
+                    <span className="name">{item.name}</span>
                     <br />
-                    <span className="role">{t.role}</span>
+                    <span className="role">{tr(item.role)}</span>
                   </span>
                 </figcaption>
               </figure>

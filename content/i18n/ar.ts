@@ -929,4 +929,96 @@ export const ar: Record<string, string> = {
     "معرّفات النماذج تنتهي صلاحيتها. إن ولّدت التعليقات عبر مزوّد ذكاء اصطناعي، تُهجَر أسماء النماذج المستضافة — راجع القائمة الحيّة حين يعيد طلبٌ خطأ 404.",
   "Company-page posting is gated. LinkedIn, Meta, and TikTok all review your app before public auto-posting — start those applications early.":
     "النشر باسم صفحة شركة مقيَّد. تراجع LinkedIn وMeta وTikTok تطبيقك قبل النشر التلقائي العام — ابدأ تلك الطلبات مبكرًا.",
+
+  // ── Logo ──────────────────────────────────────────────────────
+  "Nahiyan": "نهيان",
+
+  // ── Offer (Free IELTS) ────────────────────────────────────────
+  "Book your": "احجز جلسة",
+  "FREE IELTS": "IELTS المجانية",
+  "session in 5 minutes and get a personalized plan":
+    "خلال ٥ دقائق واحصل على خطة مخصّصة",
+  "First 3 classes are completely free.": "أول ٣ حصص مجانية تمامًا.",
+  "Register free →": "سجّل مجانًا ←",
+  "Book a session": "احجز جلسة",
+  "✓ No card required": "✓ دون بطاقة",
+  "✓ 1-on-1 coaching": "✓ تدريب فردي",
+  "✓ Opt out anytime": "✓ إلغاء في أي وقت",
+
+  // ── Login CTA card ────────────────────────────────────────────
+  "You’re signed in.": "لقد سجّلت الدخول.",
+  "Everything you need,": "كل ما تحتاجه،",
+  "in one place.": "في مكان واحد.",
+  "Jump back into your dashboard to see your orders, consultations and revisions.":
+    "عُد إلى لوحتك لرؤية طلباتك واستشاراتك وتعديلاتك.",
+  "Manage your orders, access consultations, and request free revisions in seconds.":
+    "أدِر طلباتك، واحصل على الاستشارات، واطلب تعديلات مجانية في ثوانٍ.",
+  "Live order status": "حالة الطلب مباشرة",
+  "see every step, no email digging": "تابع كل خطوة دون البحث في البريد",
+  "Consultations": "الاستشارات",
+  "book and join from one place": "احجز وانضم من مكان واحد",
+  "Free revisions": "تعديلات مجانية",
+  "always included, request in seconds": "متضمَّنة دائمًا، اطلبها في ثوانٍ",
+  "Go to dashboard →": "اذهب إلى اللوحة ←",
+  "Secure 1-click access": "دخول آمن بنقرة واحدة",
+  "Or continue with email →": "أو تابع بالبريد ←",
+  "By continuing, you agree to our": "بالمتابعة، فإنك توافق على",
+
+  // ── Testimonials ──────────────────────────────────────────────
+  "Social Proof": "آراء العملاء",
+  "What clients": "ماذا يقول",
+  "say.": "العملاء.",
+  "BA, University of Greenwich": "بكالوريوس، جامعة غرينتش",
+  "Software Engineer, Dhaka": "مهندس برمجيات، دكا",
+  "Medical Professional, Riyadh": "متخصص طبي، الرياض",
+  "Student, Jeddah": "طالب، جدة",
+
+  // ── FAQ ───────────────────────────────────────────────────────
+  "FAQ": "الأسئلة الشائعة",
+  "Good": "أسئلة",
+  "questions.": "جيدة.",
+  "Everything you might want to know before we start. Still curious?":
+    "كل ما قد ترغب في معرفته قبل أن نبدأ. ما زلت فضوليًا؟",
+  "Just ask →": "فقط اسأل ←",
+  "Who is this specifically built for?": "لمن صُمِّم هذا تحديدًا؟",
+  "Students and Career Professionals who want to stand out with a reliable portfolio that tells their story. Built by a human being that understands their value.":
+    "الطلاب والمهنيون الذين يريدون التميّز بملف أعمال موثوق يروي قصتهم. من صنع إنسان يفهم قيمتهم.",
+  "Why should they choose me instead of every other option available?":
+    "لماذا يختارونني بدلًا من كل خيار آخر متاح؟",
+  "At the core of every page lies a paywall or a subscription system that's designed to take money out of their pocket. I have built my portfolio from scratch with zero payment. This is a lifetime service, meaning they only pay once.":
+    "في صميم كل صفحة جدار دفع أو نظام اشتراك مصمَّم لأخذ المال من جيوبهم. لقد بنيتُ ملف أعمالي من الصفر دون أي دفع. هذه خدمة مدى الحياة، أي أنهم يدفعون مرة واحدة فقط.",
+  "What exactly do they get when they pay me?":
+    "ما الذي يحصلون عليه بالضبط عند الدفع لي؟",
+  "They get a guide, a counselor, and all revisions of any product they use is always free. Meaning I'll stay until they no longer need me to.":
+    "يحصلون على دليل ومستشار، وكل تعديلات أي منتج يستخدمونه مجانية دائمًا. أي أنني أبقى حتى لا يعودوا بحاجة إليّ.",
+  "How will the customer discover, buy and receive my product?":
+    "كيف سيكتشف العميل منتجي ويشتريه ويستلمه؟",
+  "The customer will fill up the contact form, I will receive their query, reach out to them over a meet call if necessary and we'll brainstorm everything before I get to work.":
+    "يملأ العميل نموذج التواصل، فأستلم استفساره، وأتواصل معه عبر مكالمة عند الحاجة، ونعصف ذهنيًا في كل شيء قبل أن أبدأ العمل.",
+  "Are there any refunds?": "هل توجد أي استردادات؟",
+  "There will not be any refunds. However, I will always ensure that the needs are fulfilled because this is a one time payment.":
+    "لن تكون هناك أي استردادات. لكنني أضمن دائمًا تلبية الاحتياجات لأن هذا دفع لمرة واحدة.",
+  "How can I ensure that my data is safe?": "كيف أضمن أن بياناتي آمنة؟",
+  "We comply with all data protection rights there are and your information is always protected.":
+    "نلتزم بجميع حقوق حماية البيانات، ومعلوماتك محميّة دائمًا.",
+  "Do you help with student visa?": "هل تساعد في تأشيرة الطالب؟",
+  "Yes we help with university, course selection, SOP, IELTS Preparation, Visa Application and Flight Tickets.":
+    "نعم، نساعد في اختيار الجامعة والتخصص، وخطاب الغرض (SOP)، والتحضير لـ IELTS، وطلب التأشيرة، وتذاكر الطيران.",
+  "Can I pay you with bank?": "هل يمكنني الدفع لك عبر البنك؟",
+  "Currently we operate on a personal account, Any modality of payment details will be shared with you after we have the initial conversation of your need.":
+    "نعمل حاليًا عبر حساب شخصي، وستُشارَك معك تفاصيل أي طريقة دفع بعد محادثتنا الأولى حول احتياجك.",
+  "Do you provide bank support?": "هل تقدّم دعمًا بنكيًا؟",
+  "We only aide students with scholarship essays and full support regarding that, We do not provide any support regarding finances, however you can always check out local services.":
+    "نساعد الطلاب فقط في مقالات المنح والدعم الكامل بشأنها، ولا نقدّم أي دعم يتعلق بالتمويل، لكن يمكنك دائمًا الاطلاع على الخدمات المحلية.",
+  "Can you guarantee that I can improve my IELTS Score?":
+    "هل تضمن أن أحسّن درجتي في IELTS؟",
+  "The first 3 classes are free, if you don't feel an improvement, you can always opt out. We guarantee an improvement in your speaking and listening skills because those are easy to train. For the reading and writing classes, it is 100% up to your practice which will get you the results.":
+    "أول ٣ حصص مجانية، وإن لم تشعر بتحسّن فيمكنك الانسحاب دائمًا. نضمن تحسّنًا في مهارتي المحادثة والاستماع لأنهما سهلتا التدريب. أما حصص القراءة والكتابة فنتيجتها تعتمد ١٠٠٪ على ممارستك.",
+  "What are the AI services for corporate?":
+    "ما خدمات الذكاء الاصطناعي للشركات؟",
+  "We provide intensive AI training for corporate offices to enhance the current workflow. Try out our website built specifically for business audits on":
+    "نقدّم تدريبًا مكثّفًا على الذكاء الاصطناعي لمكاتب الشركات لتحسين سير العمل الحالي. جرّب موقعنا المصمَّم خصيصًا لتدقيق الأعمال على",
+  "Do you help with domain support?": "هل تساعد في دعم النطاقات؟",
+  "We are ready to help acquire your domain, however, all costs will depend on which you want.":
+    "نحن مستعدون للمساعدة في الحصول على نطاقك، لكن كل التكاليف تعتمد على النطاق الذي تريده.",
 };

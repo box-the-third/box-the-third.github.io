@@ -4079,3 +4079,29 @@ html[data-gate] .pip-mute { display: none; }
 [dir="rtl"] .mobile-menu a span { transform: scaleX(1); }
 /* Keep the pixel-field and WebGL canvases unflipped (they are absolute). */
 [dir="rtl"] canvas { direction: ltr; }
+
+/* ── RTL display typography ────────────────────────────────────── */
+/* The Latin display faces run very tight (line-height < 1, negative tracking)
+   and several carry no Arabic glyphs, so Arabic headings got clipped. Relax the
+   metrics and use an Arabic-capable stack; give the reveal masks extra room so
+   the deeper Arabic glyphs are never cut. */
+[dir="rtl"] .hero-h1,
+[dir="rtl"] .sec-title,
+[dir="rtl"] .gate-title,
+[dir="rtl"] .login-cta-title,
+[dir="rtl"] .offer-title,
+[dir="rtl"] .svc-group-title,
+[dir="rtl"] .footer-cta {
+  font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Geeza Pro", Arial, sans-serif;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+/* The footer CTA runs huge (up to 11rem); give it a touch more leading in Arabic. */
+[dir="rtl"] .footer-cta { line-height: 1.25; }
+[dir="rtl"] .line-mask,
+[dir="rtl"] .hero-h1 .line-mask {
+  padding-top: 0.12em;
+  margin-top: -0.12em;
+  padding-bottom: 0.28em;
+  margin-bottom: -0.28em;
+}
