@@ -5,8 +5,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import Magnetic from "@/components/ui/Magnetic";
 import BookingModal from "@/components/ui/BookingModal";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 
 export default function Offer() {
+  const { t } = useI18n();
   const [booking, setBooking] = useState(false);
   const { user, loading } = useAuth();
   const showRegister = !loading && !user; // signed-in visitors never see "Register"
@@ -19,29 +21,30 @@ export default function Offer() {
 
             <div className="offer-body">
               <h2 className="offer-title offer-title-one">
-                Book your <em>FREE</em> IELTS session in 5 minutes and get a personalized plan
+                {t("Book your")} <em>{t("FREE IELTS")}</em>{" "}
+                {t("session in 5 minutes and get a personalized plan")}
               </h2>
-              <p className="offer-line">First 3 classes are completely free.</p>
+              <p className="offer-line">{t("First 3 classes are completely free.")}</p>
 
               <div className="offer-cta">
                 {showRegister && (
                   <Magnetic>
                     <a href="/login/" className="btn solid" data-cursor="Register">
-                      <span>Register free →</span>
+                      <span>{t("Register free →")}</span>
                     </a>
                   </Magnetic>
                 )}
                 <Magnetic>
                   <button type="button" className={showRegister ? "btn" : "btn solid"} data-cursor="Book" onClick={() => setBooking(true)}>
-                    <span>Book a session</span>
+                    <span>{t("Book a session")}</span>
                   </button>
                 </Magnetic>
               </div>
 
               <div className="offer-points">
-                <span>✓ No card required</span>
-                <span>✓ 1-on-1 coaching</span>
-                <span>✓ Opt out anytime</span>
+                <span>{t("✓ No card required")}</span>
+                <span>{t("✓ 1-on-1 coaching")}</span>
+                <span>{t("✓ Opt out anytime")}</span>
               </div>
             </div>
           </div>
