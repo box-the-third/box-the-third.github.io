@@ -7,6 +7,7 @@ import { money, totals, zatcaTlv, type Line } from "@/lib/studio/zatca";
 import { saveItem } from "@/lib/studio/data";
 import { store } from "@/lib/studio/resilience";
 import { Field, useAward, useUid } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 interface Inv {
   no: string; date: string; seller: string; sellerVat: string; buyer: string; buyerVat: string;
@@ -23,36 +24,37 @@ type Totals = ReturnType<typeof totals>;
 
 /** The invoice itself. Rendered twice: as the on-screen preview and as a print-only copy. */
 function InvoiceSheet({ inv, t, qr }: { inv: Inv; t: Totals; qr: string }) {
-  const date = new Date(inv.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const { t: tr } = useI18n();
+  const date = new Date(inv.date).toLocaleDateString(tr("en-GB"), { day: "2-digit", month: "short", year: "numeric" });
   return (
     <div className="st-invoice">
       <header className="inv-head">
         <div>
-          <div className="inv-brand">{inv.seller || "Your business name"}</div>
-          {inv.sellerVat && <div className="inv-sub">VAT No. {inv.sellerVat}</div>}
+          <div className="inv-brand">{inv.seller || tr("Your business name")}</div>
+          {inv.sellerVat && <div className="inv-sub">{tr("VAT No.")} {inv.sellerVat}</div>}
         </div>
         <div className="inv-title">
-          <h3>Tax Invoice</h3>
+          <h3>{tr("Tax Invoice")}</h3>
           <div className="inv-ar" lang="ar" dir="rtl">فاتورة ضريبية</div>
         </div>
       </header>
 
       <section className="inv-meta">
         <div className="inv-billto">
-          <span className="inv-label">Bill to</span>
-          <strong>{inv.buyer || "Client name"}</strong>
-          {inv.buyerVat && <span>VAT No. {inv.buyerVat}</span>}
+          <span className="inv-label">{tr("Bill to")}</span>
+          <strong>{inv.buyer || tr("Client name")}</strong>
+          {inv.buyerVat && <span>{tr("VAT No.")} {inv.buyerVat}</span>}
         </div>
         <dl className="inv-facts">
-          <dt>Invoice no.</dt><dd>{inv.no}</dd>
-          <dt>Issue date</dt><dd>{date}</dd>
-          <dt>Currency</dt><dd>{inv.currency}</dd>
+          <dt>{tr("Invoice no.")}</dt><dd>{inv.no}</dd>
+          <dt>{tr("Issue date")}</dt><dd>{date}</dd>
+          <dt>{tr("Currency")}</dt><dd>{inv.currency}</dd>
         </dl>
       </section>
 
       <table className="inv-table">
         <thead>
-          <tr><th className="c-idx">#</th><th>Description</th><th className="num">Qty</th><th className="num">Unit price</th><th className="num">Amount</th></tr>
+          <tr><th className="c-idx">#</th><th>{tr("Description")}</th><th className="num">{tr("Qty")}</th><th className="num">{tr("Unit price")}</th><th className="num">{tr("Amount")}</th></tr>
         </thead>
         <tbody>
           {inv.items.map((l, i) => (
@@ -70,24 +72,24 @@ function InvoiceSheet({ inv, t, qr }: { inv: Inv; t: Totals; qr: string }) {
       <section className="inv-bottom">
         <div className="inv-qr">
           {qr && /* eslint-disable-next-line @next/next/no-img-element */ <img src={qr} alt="ZATCA e-invoice QR code" width={104} height={104} />}
-          <span>Scan to verify<br />ZATCA e-invoice QR</span>
+          <span>{tr("Scan to verify")}<br />{tr("ZATCA e-invoice QR")}</span>
         </div>
         <dl className="inv-sum">
-          <div><dt>Subtotal</dt><dd>{money(t.subtotal, inv.currency)}</dd></div>
-          <div><dt>VAT ({inv.vatRate}%)</dt><dd>{money(t.vat, inv.currency)}</dd></div>
-          <div className="inv-due"><dt>Total due</dt><dd>{money(t.total, inv.currency)}</dd></div>
+          <div><dt>{tr("Subtotal")}</dt><dd>{money(t.subtotal, inv.currency)}</dd></div>
+          <div><dt>{tr("VAT")} ({inv.vatRate}%)</dt><dd>{money(t.vat, inv.currency)}</dd></div>
+          <div className="inv-due"><dt>{tr("Total due")}</dt><dd>{money(t.total, inv.currency)}</dd></div>
         </dl>
       </section>
 
       {inv.notes && (
         <section className="inv-notes">
-          <span className="inv-label">Notes</span>
+          <span className="inv-label">{tr("Notes")}</span>
           <p>{inv.notes}</p>
         </section>
       )}
 
       <footer className="inv-foot">
-        <span>{inv.seller || "Your business name"}{inv.sellerVat && ` · VAT No. ${inv.sellerVat}`}</span>
+        <span>{inv.seller || tr("Your business name")}{inv.sellerVat && ` · ${tr("VAT No.")} ${inv.sellerVat}`}</span>
         <span>{inv.no}</span>
       </footer>
     </div>
@@ -104,6 +106,7 @@ const printInvoice = () => {
 };
 
 export default function InvoiceAgent() {
+  const { t: tr } = useI18n();
   const [inv, setInv] = useState<Inv>(blank);
   const [qr, setQr] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -131,7 +134,7 @@ export default function InvoiceAgent() {
         <Field label="Seller VAT no. (15 digits, starts and ends with 3)">
           <input value={inv.sellerVat} onChange={(e) => upd({ sellerVat: e.target.value.replace(/\D/g, "").slice(0, 15) })} />
         </Field>
-        {inv.sellerVat && !vatOk && <p className="st-note err">VAT number format looks off. ZATCA requires 15 digits, 3xxxxxxxxxxxxx3.</p>}
+        {inv.sellerVat && !vatOk && <p className="st-note err">{tr("VAT number format looks off. ZATCA requires 15 digits, 3xxxxxxxxxxxxx3.")}</p>}
         <Field label="Client"><input value={inv.buyer} onChange={(e) => upd({ buyer: e.target.value })} /></Field>
         <Field label="Client VAT no. (optional)"><input value={inv.buyerVat} onChange={(e) => upd({ buyerVat: e.target.value })} /></Field>
         <div className="st-row">
@@ -140,18 +143,18 @@ export default function InvoiceAgent() {
         </div>
         {inv.items.map((l, i) => (
           <div key={i} className="st-line">
-            <input placeholder="Description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
+            <input placeholder={tr("Description")} value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
             <input type="number" min={0} value={l.quantity} onChange={(e) => setLine(i, { quantity: +e.target.value })} />
             <input type="number" min={0} value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: +e.target.value })} />
             {inv.items.length > 1 && <button className="st-x" onClick={() => upd({ items: inv.items.filter((_, k) => k !== i) })}>×</button>}
           </div>
         ))}
-        <button className="st-btn ghost" onClick={() => upd({ items: [...inv.items, { description: "", quantity: 1, unitPrice: 0 }] })}>+ Line</button>
+        <button className="st-btn ghost" onClick={() => upd({ items: [...inv.items, { description: "", quantity: 1, unitPrice: 0 }] })}>{tr("+ Line")}</button>
         <Field label="Notes"><textarea rows={2} value={inv.notes} onChange={(e) => upd({ notes: e.target.value })} /></Field>
         <div className="st-row">
-          <button className="st-btn" onClick={save}>Issue and save</button>
-          <button className="st-btn ghost" onClick={printInvoice}>Print / PDF</button>
-          <button className="st-btn ghost" onClick={() => upd({ ...blank(), seller: inv.seller, sellerVat: inv.sellerVat })}>New</button>
+          <button className="st-btn" onClick={save}>{tr("Issue and save")}</button>
+          <button className="st-btn ghost" onClick={printInvoice}>{tr("Print / PDF")}</button>
+          <button className="st-btn ghost" onClick={() => upd({ ...blank(), seller: inv.seller, sellerVat: inv.sellerVat })}>{tr("New")}</button>
         </div>
       </div>
 

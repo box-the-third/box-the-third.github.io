@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { AGENTS, type AgentMeta } from "@/lib/studio/agents";
 import { award } from "@/lib/studio/game";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useI18n } from "@/lib/i18n";
 
 export function Icon({ d, size = 22 }: { d: string; size?: number }) {
   return (
@@ -13,19 +14,23 @@ export function Icon({ d, size = 22 }: { d: string; size?: number }) {
   );
 }
 
-export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <label className="st-field"><span>{label}</span>{children}</label>
-);
+export const Field = ({ label, children }: { label: string; children: ReactNode }) => {
+  const { t } = useI18n();
+  return (
+    <label className="st-field"><span>{t(label)}</span>{children}</label>
+  );
+};
 
 export function Out({ text, source, onCopy }: { text: string; source?: "ai" | "local"; onCopy?: () => void }) {
+  const { t } = useI18n();
   const [ok, setOk] = useState(false);
   if (!text) return null;
   return (
     <div className="st-out glass-card">
       <div className="st-out-bar">
-        <span className="st-chip">{source === "ai" ? "AI generated" : "Built-in template"}</span>
+        <span className="st-chip">{source === "ai" ? t("AI generated") : t("Built-in template")}</span>
         <button className="st-btn ghost" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setOk(true); onCopy?.(); setTimeout(() => setOk(false), 1500); }); }}>
-          {ok ? "Copied" : "Copy"}
+          {ok ? t("Copied") : t("Copy")}
         </button>
       </div>
       <pre>{text}</pre>

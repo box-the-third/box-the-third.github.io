@@ -6,6 +6,7 @@ import { saveItem, listItems, type Item } from "@/lib/studio/data";
 import { site } from "@/content/site";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Field, useAward } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 // Bank-transfer paywall. Bank details are NOT in the repo: they live in the
 // RLS-protected `studio_bank` table (readable only by signed-in users) and are
@@ -24,6 +25,7 @@ interface Bank { holder: string; bank: string; iban: string; note?: string }
 
 export default function PaywallAgent() {
   const { user } = useAuth();
+  const { t: tr } = useI18n();
   const [offer, setOffer] = useState(OFFERS[0]);
   const [bank, setBank] = useState<Bank | null>(null);
   const [bankErr, setBankErr] = useState(false);
@@ -60,45 +62,45 @@ export default function PaywallAgent() {
     loadOwner();
   };
 
-  if (!user) return <p className="st-note">Sign in to see payment details and track your order.</p>;
+  if (!user) return <p className="st-note">{tr("Sign in to see payment details and track your order.")}</p>;
   return (
     <div className="st-split">
       <div className="st-form">
         <Field label="Service">
           <select value={offer.id} onChange={(e) => setOffer(OFFERS.find((o) => o.id === e.target.value)!)}>
-            {OFFERS.map((o) => <option key={o.id} value={o.id}>{o.name} — {o.sar} SAR</option>)}
+            {OFFERS.map((o) => <option key={o.id} value={o.id}>{tr(o.name)} — {o.sar} SAR</option>)}
           </select>
         </Field>
         <div className="glass-card st-pay">
           <div className="st-big">{offer.sar} SAR</div>
-          <p>Reference (put this in the transfer note): <b>{ref}</b></p>
+          <p>{tr("Reference (put this in the transfer note):")} <b>{ref}</b></p>
           {bank ? (
-            <dl><dt>Account holder</dt><dd>{bank.holder}</dd><dt>Bank</dt><dd>{bank.bank}</dd><dt>IBAN</dt><dd className="mono">{bank.iban}</dd></dl>
+            <dl><dt>{tr("Account holder")}</dt><dd>{bank.holder}</dd><dt>{tr("Bank")}</dt><dd>{bank.bank}</dd><dt>{tr("IBAN")}</dt><dd className="mono">{bank.iban}</dd></dl>
           ) : (
-            <p className="st-note">{bankErr ? "Bank details are not published yet. Message the owner on WhatsApp to receive them." : "Loading bank details…"}</p>
+            <p className="st-note">{bankErr ? tr("Bank details are not published yet. Message the owner on WhatsApp to receive them.") : tr("Loading bank details…")}</p>
           )}
         </div>
         {done ? (
-          <p className="st-note ok">Thanks. We will verify the transfer and confirm by email. Status: pending.</p>
+          <p className="st-note ok">{tr("Thanks. We will verify the transfer and confirm by email. Status: pending.")}</p>
         ) : (
           <>
             <Field label="Your bank transfer reference / receipt no."><input value={txn} onChange={(e) => setTxn(e.target.value)} /></Field>
-            <button className="st-btn" onClick={confirm} disabled={!txn.trim()}>I have paid</button>
+            <button className="st-btn" onClick={confirm} disabled={!txn.trim()}>{tr("I have paid")}</button>
           </>
         )}
-        <p className="st-note">We never see or store your card or bank login. You pay from your own banking app.</p>
+        <p className="st-note">{tr("We never see or store your card or bank login. You pay from your own banking app.")}</p>
       </div>
       <div>
-        <h4 className="st-h">Your orders</h4>
-        {listItems("payment").map((p) => <div key={p.id} className="glass-card st-li"><span>{p.title}</span><span className={`st-chip ${p.status}`}>{p.status}</span></div>)}
+        <h4 className="st-h">{tr("Your orders")}</h4>
+        {listItems("payment").map((p) => <div key={p.id} className="glass-card st-li"><span>{p.title}</span><span className={`st-chip ${p.status}`}>{tr(p.status)}</span></div>)}
         {isOwner && (
           <>
-            <h4 className="st-h">Owner: pending verification</h4>
-            {pending.length === 0 && <p className="st-note">Nothing pending.</p>}
+            <h4 className="st-h">{tr("Owner: pending verification")}</h4>
+            {pending.length === 0 && <p className="st-note">{tr("Nothing pending.")}</p>}
             {pending.map((p) => (
               <div key={p.id} className="glass-card st-li">
                 <span>{p.title}<br /><small>txn {String((p.payload as { txn?: string }).txn)}</small></span>
-                <span className="st-row"><button className="st-btn" onClick={() => mark(p, "paid")}>Paid</button><button className="st-btn ghost" onClick={() => mark(p, "rejected")}>Reject</button></span>
+                <span className="st-row"><button className="st-btn" onClick={() => mark(p, "paid")}>{tr("Paid")}</button><button className="st-btn ghost" onClick={() => mark(p, "rejected")}>{tr("Reject")}</button></span>
               </div>
             ))}
           </>

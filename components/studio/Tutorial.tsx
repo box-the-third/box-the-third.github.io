@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { store } from "@/lib/studio/resilience";
+import { useI18n } from "@/lib/i18n";
 
 /* ─────────────────────────────────────────────────────────────
    Social Autopilot Playbook — a build tutorial for an n8n
@@ -175,6 +176,7 @@ const LESSONS = [
 const KEY = "yas_tut_social_v1";
 
 export function TutorialPanel() {
+  const { t: tr } = useI18n();
   const [done, setDone] = useState<Record<string, boolean>>(() => store.read(KEY, {} as Record<string, boolean>));
   const toggle = (id: string) => {
     const next = { ...done, [id]: !done[id] };
@@ -187,23 +189,22 @@ export function TutorialPanel() {
   return (
     <div className="st-tut">
       <p className="st-note">
-        A self-hosted automation that writes, reviews and posts to LinkedIn, Instagram, Facebook,
-        Telegram and email — once a day, with a human approving every post before it goes live.
+        {tr("A self-hosted automation that writes, reviews and posts to LinkedIn, Instagram, Facebook, Telegram and email — once a day, with a human approving every post before it goes live.")}
       </p>
       <div className="st-tut-stack">
         {["n8n (self-hosted)", "Google Sheets", "Cloudinary", "Email approval", "5 destinations"].map((t) => (
-          <span key={t} className="st-chip">{t}</span>
+          <span key={t} className="st-chip">{tr(t)}</span>
         ))}
       </div>
 
       {/* The pipeline */}
-      <h3 className="st-h">One run · one approval · five places</h3>
+      <h3 className="st-h">{tr("One run · one approval · five places")}</h3>
       <div className="st-tut-flow">
         {FLOW.map(([k, v], i) => (
           <div className="st-tut-step" key={k}>
             <div className="glass-card st-tut-node">
-              <b>{k}</b>
-              <small>{v}</small>
+              <b>{tr(k)}</b>
+              <small>{tr(v)}</small>
             </div>
             {i < FLOW.length - 1 && <span className="st-tut-arrow" aria-hidden>→</span>}
           </div>
@@ -211,65 +212,64 @@ export function TutorialPanel() {
       </div>
 
       {/* Prerequisites — interactive, saved on this device */}
-      <h3 className="st-h">Prerequisites · {completed}/{ALL_IDS.length} ready</h3>
-      <p className="st-note">Gather these before touching n8n — chasing them mid-build is where momentum dies. Ticks are saved in this browser.</p>
+      <h3 className="st-h">{tr("Prerequisites")} · {completed}/{ALL_IDS.length} {tr("ready")}</h3>
+      <p className="st-note">{tr("Gather these before touching n8n — chasing them mid-build is where momentum dies. Ticks are saved in this browser.")}</p>
       <div className="st-tut-bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>
       <div className="st-tut-grid">
         {PREREQS.map((g) => (
           <div className="glass-card st-tut-card" key={g.group}>
-            <div className="st-h" style={{ margin: "0 0 10px" }}>{g.group}</div>
+            <div className="st-h" style={{ margin: "0 0 10px" }}>{tr(g.group)}</div>
             {g.items.map((it) => (
               <label key={it.id} className={`st-check ${done[it.id] ? "on" : ""}`}>
                 <input type="checkbox" checked={!!done[it.id]} onChange={() => toggle(it.id)} />
                 <span className="st-check-box" aria-hidden>{done[it.id] ? "✓" : ""}</span>
-                <span className="st-check-text"><b>{it.title}</b><small>{it.note}</small></span>
+                <span className="st-check-text"><b>{tr(it.title)}</b><small>{tr(it.note)}</small></span>
               </label>
             ))}
           </div>
         ))}
       </div>
       <p className="st-note">
-        Tip: use a personal Gmail for the Google parts. A managed Workspace account can be blocked by its admin,
-        and you'll lose an afternoon to a “restricted” error that has nothing to do with your setup.
+        {tr("Tip: use a personal Gmail for the Google parts. A managed Workspace account can be blocked by its admin, and you'll lose an afternoon to a “restricted” error that has nothing to do with your setup.")}
       </p>
 
       {/* Part 1 — the shape of the project */}
-      <h3 className="st-h">Part 1 · The shape of the project</h3>
-      <p className="st-note">Before any node or token, this is the whole arc. Do the phases in order — each depends on the last.</p>
+      <h3 className="st-h">{tr("Part 1 · The shape of the project")}</h3>
+      <p className="st-note">{tr("Before any node or token, this is the whole arc. Do the phases in order — each depends on the last.")}</p>
       <div className="st-tut-grid">
         {PHASES.map((p) => (
           <div className="glass-card st-tut-card" key={p.n}>
-            <div className="st-tut-phase"><span>{p.n}</span><b>{p.title}</b></div>
-            <p className="st-note">{p.body}</p>
+            <div className="st-tut-phase"><span>{p.n}</span><b>{tr(p.title)}</b></div>
+            <p className="st-note">{tr(p.body)}</p>
           </div>
         ))}
       </div>
 
       {/* Part 2 — the real build, node by node */}
-      <h3 className="st-h">Part 2 · Building it, node by node</h3>
-      <p className="st-note">The real build, including the dead ends. The Field Notes are the things that cost an hour each — read them before you hit them.</p>
+      <h3 className="st-h">{tr("Part 2 · Building it, node by node")}</h3>
+      <p className="st-note">{tr("The real build, including the dead ends. The Field Notes are the things that cost an hour each — read them before you hit them.")}</p>
       <div className="st-tut-sections">
         {SECTIONS.map((s) => (
           <section className="glass-card st-tut-sec" key={s.id}>
-            <div className="st-tut-sec-head"><span className="st-tut-az">{s.id}</span><h4>{s.title}</h4></div>
-            {s.intro && <p className="st-note">{s.intro}</p>}
+            <div className="st-tut-sec-head"><span className="st-tut-az">{s.id}</span><h4>{tr(s.title)}</h4></div>
+            {s.intro && <p className="st-note">{tr(s.intro)}</p>}
             {s.steps && (
               <ol className="st-steps">
                 {s.steps.map((st) => (
-                  <li key={st.h}><b>{st.h}.</b> {st.body}</li>
+                  <li key={st.h}><b>{tr(st.h)}.</b> {tr(st.body)}</li>
                 ))}
               </ol>
             )}
             {s.bullets && (
               <ul className="st-tut-bullets">
-                {s.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                {s.bullets.map((b, i) => <li key={i}>{tr(b)}</li>)}
               </ul>
             )}
             {s.code && <pre className="st-tut-code">{s.code}</pre>}
             {s.notes?.map((n) => (
               <div className="st-tut-note" key={n.title}>
-                <b>⚑ Field note — {n.title}</b>
-                <p>{n.body}</p>
+                <b>⚑ {tr("Field note —")} {tr(n.title)}</b>
+                <p>{tr(n.body)}</p>
               </div>
             ))}
           </section>
@@ -277,21 +277,21 @@ export function TutorialPanel() {
       </div>
 
       {/* Hard-won lessons */}
-      <h3 className="st-h">★ The nine things that cost real time</h3>
+      <h3 className="st-h">{tr("★ The nine things that cost real time")}</h3>
       <ol className="st-tut-lessons">
         {LESSONS.map((l, i) => {
-          const [lead, ...rest] = l.split(". ");
+          const [lead, ...rest] = tr(l).split(". ");
           return (
             <li key={i}>
               <span className="st-tut-num">{String(i + 1).padStart(2, "0")}</span>
-              <span><b>{lead}.</b> {rest.join(". ")}</span>
+              <span><b>{lead}{rest.length ? "." : ""}</b> {rest.join(". ")}</span>
             </li>
           );
         })}
       </ol>
 
       <p className="st-note" style={{ marginTop: 18 }}>
-        Stack: n8n · Google Sheets · Cloudinary · Gmail · Cloudflare Tunnel · LinkedIn / Meta / Telegram APIs.
+        {tr("Stack: n8n · Google Sheets · Cloudinary · Gmail · Cloudflare Tunnel · LinkedIn / Meta / Telegram APIs.")}
       </p>
     </div>
   );

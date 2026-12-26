@@ -6,6 +6,7 @@ import { socialVariants } from "@/lib/studio/local";
 import { listItems, saveItem, type Item } from "@/lib/studio/data";
 import { circuitOpen, recordResult, withTimeout } from "@/lib/studio/resilience";
 import { Field, useAward, useUid } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 const N8N = process.env.NEXT_PUBLIC_N8N_WEBHOOK || "http://localhost:5678/webhook/yas-social";
 const PLATFORMS = ["linkedin", "x", "instagram", "facebook"] as const;
@@ -34,6 +35,7 @@ export async function dispatchPost(uid: string | null, it: Item): Promise<"sent"
 }
 
 export function SocialAgent({ onQueued }: { onQueued?: () => void }) {
+  const { t: tr } = useI18n();
   const [topic, setTopic] = useState("");
   const [v, setV] = useState<Record<string, string>>({});
   const [on, setOn] = useState<P[]>(["linkedin", "x"]);
@@ -64,8 +66,8 @@ export function SocialAgent({ onQueued }: { onQueued?: () => void }) {
           <button key={p} className={`st-btn ${on.includes(p) ? "" : "ghost"}`} onClick={() => setOn(on.includes(p) ? on.filter((x) => x !== p) : [...on, p])}>{p}</button>
         ))}</div>
         <Field label="Schedule (optional)"><input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} /></Field>
-        <button className="st-btn" onClick={draft} disabled={busy || !topic.trim()}>{busy ? "Drafting…" : "Draft for all platforms"}</button>
-        <p className="st-note">Posts go to the Approval Queue first. Nothing is published until you approve it there.</p>
+        <button className="st-btn" onClick={draft} disabled={busy || !topic.trim()}>{busy ? tr("Drafting…") : tr("Draft for all platforms")}</button>
+        <p className="st-note">{tr("Posts go to the Approval Queue first. Nothing is published until you approve it there.")}</p>
       </div>
       <div>
         {on.map((p) => v[p] !== undefined && (
@@ -73,13 +75,14 @@ export function SocialAgent({ onQueued }: { onQueued?: () => void }) {
             <textarea rows={4} value={v[p]} onChange={(e) => setV({ ...v, [p]: e.target.value })} />
           </Field>
         ))}
-        {Object.keys(v).length > 0 && <button className="st-btn" onClick={queue} disabled={queued}>{queued ? "Queued for approval" : "Send to approval queue"}</button>}
+        {Object.keys(v).length > 0 && <button className="st-btn" onClick={queue} disabled={queued}>{queued ? tr("Queued for approval") : tr("Send to approval queue")}</button>}
       </div>
     </div>
   );
 }
 
 export function ApprovalAgent() {
+  const { t: tr } = useI18n();
   const [posts, setPosts] = useState<Item[]>([]);
   const [msg, setMsg] = useState("");
   const uid = useUid();
@@ -91,7 +94,7 @@ export function ApprovalAgent() {
     const saved = await saveItem(uid, { ...it, status });
     if (status === "approved") {
       const r = await dispatchPost(uid, saved);
-      setMsg(r === "sent" ? "Approved and sent to n8n." : "Approved. n8n is not reachable on localhost yet, it will send on your next login.");
+      setMsg(r === "sent" ? tr("Approved and sent to n8n.") : tr("Approved. n8n is not reachable on localhost yet, it will send on your next login."));
     }
     award(); load();
   };
@@ -99,21 +102,21 @@ export function ApprovalAgent() {
   return (
     <div>
       {msg && <p className="st-note ok">{msg}</p>}
-      {posts.length === 0 && <p className="st-note">Queue is empty. Draft something in Social Poster.</p>}
+      {posts.length === 0 && <p className="st-note">{tr("Queue is empty. Draft something in Social Poster.")}</p>}
       {posts.map((p) => {
         const pl = p.payload as unknown as Post;
         return (
           <div key={p.id} className="glass-card st-post">
-            <div className="st-out-bar"><b>{p.title}</b><span className={`st-chip ${p.status}`}>{p.status}</span></div>
+            <div className="st-out-bar"><b>{p.title}</b><span className={`st-chip ${p.status}`}>{tr(p.status)}</span></div>
             {pl.platforms?.map((pf) => <p key={pf}><small>{pf}</small><br />{pl.variants?.[pf]}</p>)}
             {pl.error && <p className="st-note err">{pl.error}</p>}
             {p.status === "pending" && (
               <div className="st-row">
-                <button className="st-btn" onClick={() => decide(p, "approved")}>Approve and publish</button>
-                <button className="st-btn ghost" onClick={() => decide(p, "rejected")}>Reject</button>
+                <button className="st-btn" onClick={() => decide(p, "approved")}>{tr("Approve and publish")}</button>
+                <button className="st-btn ghost" onClick={() => decide(p, "rejected")}>{tr("Reject")}</button>
               </div>
             )}
-            {p.status === "approved" && <button className="st-btn ghost" onClick={async () => { const r = await dispatchPost(uid, p); setMsg(r === "sent" ? "Sent." : "n8n still offline."); load(); }}>Retry send</button>}
+            {p.status === "approved" && <button className="st-btn ghost" onClick={async () => { const r = await dispatchPost(uid, p); setMsg(r === "sent" ? tr("Sent.") : tr("n8n still offline.")); load(); }}>{tr("Retry send")}</button>}
           </div>
         );
       })}
