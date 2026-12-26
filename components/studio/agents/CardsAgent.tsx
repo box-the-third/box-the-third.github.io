@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cardCopy } from "@/lib/studio/local";
 import { saveItem } from "@/lib/studio/data";
 import { Field, useAward, useUid } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 const SCENES = [
   { id: "recruiter", label: "Recruiter outreach", a: "#00b2bc", b: "#0a1628" },
@@ -22,6 +23,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 }
 
 export default function CardsAgent() {
+  const { t: tr } = useI18n();
   const [scene, setScene] = useState(SCENES[0]);
   const [f, setF] = useState({ name: "", role: "", highlight: "", shared: "", contact: "" });
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
@@ -69,14 +71,14 @@ export default function CardsAgent() {
   return (
     <div className="st-split">
       <div className="st-form">
-        <div className="st-row">{SCENES.map((s) => <button key={s.id} className={`st-btn ${s.id === scene.id ? "" : "ghost"}`} onClick={() => setScene(s)}>{s.label}</button>)}</div>
+        <div className="st-row">{SCENES.map((s) => <button key={s.id} className={`st-btn ${s.id === scene.id ? "" : "ghost"}`} onClick={() => setScene(s)}>{tr(s.label)}</button>)}</div>
         <Field label="Name"><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Role"><input value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} /></Field>
         <Field label="One-line highlight"><textarea rows={2} value={f.highlight} onChange={(e) => setF({ ...f, highlight: e.target.value })} /></Field>
         <Field label={scene.id === "founder" ? "What you share (one per line)" : "Why you fit (one per line)"}><textarea rows={3} value={f.shared} onChange={(e) => setF({ ...f, shared: e.target.value })} /></Field>
         <Field label="Contact line"><input value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })} /></Field>
         <Field label="Photo (stays in your browser)"><input type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; const im = new Image(); im.onload = () => setPhoto(im); im.src = URL.createObjectURL(file); }} /></Field>
-        <button className="st-btn" onClick={download}>Download PNG</button>
+        <button className="st-btn" onClick={download}>{tr("Download PNG")}</button>
       </div>
       <canvas ref={ref} width={W} height={H} className="st-canvas" />
     </div>

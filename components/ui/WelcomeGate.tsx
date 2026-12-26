@@ -159,7 +159,7 @@ export default function WelcomeGate() {
   };
 
   return (
-    <div className="gate" role="dialog" aria-modal="true" aria-label="What do you need help with?">
+    <div className="gate" role="dialog" aria-modal="true" aria-label="What do you need help with?" data-lenis-prevent>
       <PixelField className="gate-fx" />
       <div className="gate-card2">
         <div className="eyebrow gate-eyebrow">{t(greeting)}</div>

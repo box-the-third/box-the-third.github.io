@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { saveItem, listItems } from "@/lib/studio/data";
 import { store } from "@/lib/studio/resilience";
 import { Field, useAward, useUid } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 interface Avail { days: number[]; start: string; end: string; slot: number; buffer: number; tz: string }
 const KEY = "yas_avail_v1";
@@ -38,6 +39,7 @@ function ics(title: string, date: string, time: string, slot: number) {
 }
 
 export default function MeetingAgent() {
+  const { t: tr } = useI18n();
   const [a, setA] = useState<Avail>(DEF);
   const [bookings, setBookings] = useState(() => listItems("booking"));
   const [who, setWho] = useState("");
@@ -66,7 +68,7 @@ export default function MeetingAgent() {
     <div className="st-split">
       <div className="st-form">
         <div className="st-row">{DN.map((n, i) => (
-          <button key={n} className={`st-btn ${a.days.includes(i) ? "" : "ghost"}`} onClick={() => upd({ days: a.days.includes(i) ? a.days.filter((d) => d !== i) : [...a.days, i] })}>{n}</button>
+          <button key={n} className={`st-btn ${a.days.includes(i) ? "" : "ghost"}`} onClick={() => upd({ days: a.days.includes(i) ? a.days.filter((d) => d !== i) : [...a.days, i] })}>{tr(n)}</button>
         ))}</div>
         <div className="st-row">
           <Field label="From"><input type="time" value={a.start} onChange={(e) => upd({ start: e.target.value })} /></Field>
@@ -77,19 +79,19 @@ export default function MeetingAgent() {
           <Field label="Buffer (min)"><input type="number" min={0} step={5} value={a.buffer} onChange={(e) => upd({ buffer: +e.target.value || 0 })} /></Field>
         </div>
         <Field label="Time zone"><input value={a.tz} onChange={(e) => upd({ tz: e.target.value })} /></Field>
-        <Field label="Who is booking?"><input value={who} onChange={(e) => setWho(e.target.value)} placeholder="Name" /></Field>
-        <button className="st-btn ghost" onClick={() => navigator.clipboard?.writeText(`My availability (${a.tz}):\n${share}\nReply with a time that suits you.`)}>Copy availability for email</button>
-        <h4 className="st-h">Booked</h4>
+        <Field label="Who is booking?"><input value={who} onChange={(e) => setWho(e.target.value)} placeholder={tr("Name")} /></Field>
+        <button className="st-btn ghost" onClick={() => navigator.clipboard?.writeText(`My availability (${a.tz}):\n${share}\nReply with a time that suits you.`)}>{tr("Copy availability for email")}</button>
+        <h4 className="st-h">{tr("Booked")}</h4>
         {bookings.filter((b) => b.status !== "cancelled").map((b) => (
-          <div key={b.id} className="glass-card st-li"><span>{b.title}</span><button className="st-btn ghost" onClick={() => cancel(b.id)}>Cancel</button></div>
+          <div key={b.id} className="glass-card st-li"><span>{b.title}</span><button className="st-btn ghost" onClick={() => cancel(b.id)}>{tr("Cancel")}</button></div>
         ))}
       </div>
       <div>
-        <h4 className="st-h">Open slots (click to book + download .ics)</h4>
-        {slots.length === 0 && <p className="st-note">No slots. Pick working days above.</p>}
+        <h4 className="st-h">{tr("Open slots (click to book + download .ics)")}</h4>
+        {slots.length === 0 && <p className="st-note">{tr("No slots. Pick working days above.")}</p>}
         {slots.map((s) => (
           <div key={s.date} className="glass-card st-slotrow">
-            <b>{new Date(s.date + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</b>
+            <b>{new Date(s.date + "T00:00").toLocaleDateString(tr("en-GB"), { weekday: "short", day: "numeric", month: "short" })}</b>
             <div className="st-row">{s.times.map((t) => <button key={t} className="st-btn ghost" onClick={() => book(s.date, t)}>{t}</button>)}</div>
           </div>
         ))}

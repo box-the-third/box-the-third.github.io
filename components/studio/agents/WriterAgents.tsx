@@ -5,6 +5,7 @@ import { runAI } from "@/lib/studio/ai";
 import { handoffDoc, outreachSequence, sopDraft } from "@/lib/studio/local";
 import { saveItem } from "@/lib/studio/data";
 import { Field, Out, useAward, useUid } from "../ui";
+import { useI18n } from "@/lib/i18n";
 
 type Kind = "sop" | "outreach" | "handoff";
 type Form = Record<string, string>;
@@ -41,6 +42,7 @@ const LOCAL: Record<Kind, (f: Form) => string> = {
 };
 
 export default function WriterAgent({ kind }: { kind: Kind }) {
+  const { t: tr } = useI18n();
   const [f, setF] = useState<Form>({});
   const [res, setRes] = useState<{ text: string; source: "ai" | "local" } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,14 +69,14 @@ export default function WriterAgent({ kind }: { kind: Kind }) {
         {FIELDS[kind].map((x) => (
           <Field key={x.key} label={x.label}>
             {x.area
-              ? <textarea rows={3} placeholder={x.ph} value={f[x.key] || ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />
-              : <input placeholder={x.ph} value={f[x.key] || ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />}
+              ? <textarea rows={3} placeholder={x.ph ? tr(x.ph) : undefined} value={f[x.key] || ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />
+              : <input placeholder={x.ph ? tr(x.ph) : undefined} value={f[x.key] || ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />}
           </Field>
         ))}
-        <button className="st-btn" onClick={go} disabled={busy}>{busy ? "Working…" : "Generate"}</button>
-        <p className="st-note">Facts stay yours: the generator never adds employers, numbers or dates you did not provide.</p>
+        <button className="st-btn" onClick={go} disabled={busy}>{busy ? tr("Working…") : tr("Generate")}</button>
+        <p className="st-note">{tr("Facts stay yours: the generator never adds employers, numbers or dates you did not provide.")}</p>
       </div>
-      <div>{res ? <Out text={res.text} source={res.source} /> : <p className="st-note">Fill the form and press Generate. Results are saved to your account.</p>}</div>
+      <div>{res ? <Out text={res.text} source={res.source} /> : <p className="st-note">{tr("Fill the form and press Generate. Results are saved to your account.")}</p>}</div>
     </div>
   );
 }

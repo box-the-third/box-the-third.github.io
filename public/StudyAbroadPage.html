@@ -425,13 +425,21 @@
       border-radius: 10px; padding: 14px 18px; margin: 8px 0;
       display: flex; align-items: center; gap: 14px;
     }
-    .finance-highlight i { color: var(--teal); font-size: 1rem; flex-shrink: 0; }
-    .finance-highlight p { font-size: 0.87rem; color: var(--text); margin: 0; line-height: 1.5; }
-    .finance-highlight p strong { color: var(--white); }
+    .finance-highlight i { color: var(--teal); font-size: 1.15rem; flex-shrink: 0; }
+    .finance-highlight p { font-size: 1rem; color: var(--text); margin: 0; line-height: 1.6; }
+    .finance-highlight p strong { color: var(--white); font-size: 1.05rem; }
 
+    /* Converted currency value: a solid, high-contrast chip, easy to read */
     .converted-val {
-      font-family: var(--font-mono); font-size: 0.78em; color: var(--text-muted);
-      background: rgba(255,255,255,0.07); padding: 1px 6px; border-radius: 3px;
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 1.02rem; font-weight: 600; letter-spacing: 0.01em;
+      color: #ffffff;
+      background: #0B1A30;
+      border: 1px solid rgba(0,178,188,0.55);
+      padding: 4px 11px; border-radius: 9px;
+      margin: 2px 2px 2px 4px; white-space: nowrap;
+      box-shadow: 0 2px 10px -4px rgba(0,0,0,0.6);
     }
 
     .modal-extra {
@@ -632,6 +640,35 @@
     .finance-head { margin-top: 28px; }
     .finance-head h4 { margin-top: 0; }
     .finance-head .cur-switch { margin-top: 14px; margin-bottom: 16px; }
+
+    /* ═══════════════════════════════════════════
+       LANGUAGE TOGGLE + RTL (self-contained, no React)
+    ═══════════════════════════════════════════ */
+    .lang-toggle {
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500; padding: 7px 14px; border-radius: 100px; cursor: pointer;
+      color: var(--text); background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); transition: all .2s var(--ease);
+      line-height: 1;
+    }
+    .lang-toggle:hover { border-color: rgba(0,178,188,0.4); color: var(--white); }
+
+    /* RTL: flip text flow and directional spacing where it reads wrong */
+    html[dir="rtl"] body { direction: rtl; }
+    html[dir="rtl"] .nav-inner,
+    html[dir="rtl"] .nav-links,
+    html[dir="rtl"] .hero-badges,
+    html[dir="rtl"] .cur-switch,
+    html[dir="rtl"] .footer-nav { flex-direction: row-reverse; }
+    html[dir="rtl"] .cur-switch-label { margin-right: 0; margin-left: 4px; }
+    html[dir="rtl"] .eyebrow::before { margin-right: 0; margin-left: 8px; }
+    html[dir="rtl"] .page-hero,
+    html[dir="rtl"] .destinations-header,
+    html[dir="rtl"] .services-band-inner > .reveal { text-align: center; }
+    /* Keep Latin brand marks and currency codes visually LTR inside RTL */
+    html[dir="rtl"] .logo,
+    html[dir="rtl"] .cur-btn,
+    html[dir="rtl"] .converted-val { direction: ltr; unicode-bidi: isolate; }
   </style>
 </head>
 
@@ -650,6 +687,7 @@
         <a href="StudyAbroadPage.html" class="active">Study Abroad</a>
         <a href="/#about">About</a>
         <a href="/#contact" class="nav-cta">Get Started</a>
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language" data-noi18n>ع</button>
         <div class="nav-account" id="nav-account-slot"></div>
       </div>
       <button class="nav-toggle" id="nav-toggle" aria-label="Menu">
@@ -1037,6 +1075,141 @@
     });
 
 
+  </script>
+
+  <!-- ══════════ LANGUAGE / RTL (self-contained, session-only) ══════════
+       Mirrors the React site's i18n: English is primary, Arabic is a per-visit
+       toggle that resets on reload. The engine looks each visible string up by
+       its exact English text; an empty value (or a missing key) falls back to
+       English. Fill the "" values below — or add new keys by copying a string's
+       exact English text — and it translates automatically, dynamic (country
+       cards + modal) content included. -->
+  <script>
+    (function () {
+      // English → Arabic. Structural labels are seeded; brand/body copy is left
+      // "" for the owner to fill. tr() falls back to English when "" or missing.
+      var DICT = {
+        // Navigation
+        "Work": "أعمالي",
+        "Services": "الخدمات",
+        "Study Abroad": "الدراسة بالخارج",
+        "About": "عني",
+        "Get Started": "ابدأ الآن",
+        "Contact": "تواصل",
+        // Hero ("Study Abroad" is shared with the nav key above)
+        "2026 Edition · Expert Verified": "",
+        "Requirements": "المتطلبات",
+        "Your expert gateway to verified document checklists and financial requirements for 9 global education destinations. Click a country to get started.": "",
+        "British Council Certified": "",
+        "9 Destinations": "٩ وجهات",
+        "Updated 2026": "محدّث ٢٠٢٦",
+        // Destinations section
+        "Destinations": "الوجهات",
+        "Choose your": "اختر",
+        "destination": "وجهتك",
+        "Tap any country to view the full 2026 document checklist and financial requirements.": "",
+        "View Checklist": "عرض القائمة",
+        // Support section
+        "Our Support": "دعمنا",
+        "What we": "بماذا",
+        "help with": "نساعد",
+        "From the first checklist to the final visa stamp, we're with you every step.": "",
+        "SOP Writing": "كتابة خطاب الغرض",
+        "A compelling Statement of Purpose crafted around your unique story and target university's expectations.": "",
+        "CV Preparation": "إعداد السيرة الذاتية",
+        "ATS-friendly, internationally formatted CVs that meet the standards of global admissions teams.": "",
+        "University Selection": "اختيار الجامعة",
+        "Shortlisting the right universities based on your profile, budget, and career goals, not just rankings.": "",
+        "Visa Document Prep": "تجهيز مستندات التأشيرة",
+        "Full guidance on financial documents, bank statements, sponsor affidavits, and application timelines.": "",
+        // CTA band
+        "Need help with your": "تحتاج مساعدة في",
+        "application?": "طلبك؟",
+        "SOPs, visa document prep, university selection, and more, all handled by a British Council certified counselor.": "",
+        "Book a Free Consultation": "احجز استشارة مجانية",
+        // Footer
+        "© 2026 YAS Beyond Education. All rights reserved.": "",
+        // Modal
+        "// 2026 Document Checklist & Financial Requirements": "",
+        "Academic & Professional Documents": "المستندات الأكاديمية والمهنية",
+        "Financial Requirements": "المتطلبات المالية",
+        "Show in": "اعرض بـ"
+      };
+
+      var locale = "en";                 // always start English
+      var cache = new WeakMap();         // node → original English text
+
+      function tr(en) {
+        var v = DICT[en.trim()];
+        return (locale === "ar" && v) ? v : null; // null = leave as-is / restore
+      }
+
+      var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1 };
+
+      function walk(root) {
+        if (!root) return;
+        var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            var p = n.parentElement;
+            if (!p || SKIP[p.tagName] || p.closest("[data-noi18n]")) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var n;
+        while ((n = tw.nextNode())) {
+          if (!cache.has(n)) cache.set(n, n.nodeValue);
+          var original = cache.get(n);
+          if (locale === "ar") {
+            var ar = tr(original);
+            if (ar !== null) {
+              // preserve the original leading/trailing whitespace
+              var lead = (original.match(/^\s*/) || [""])[0];
+              var tail = (original.match(/\s*$/) || [""])[0];
+              n.nodeValue = lead + ar + tail;
+            }
+          } else {
+            n.nodeValue = original; // restore English
+          }
+        }
+      }
+
+      function apply() {
+        var html = document.documentElement;
+        html.setAttribute("lang", locale);
+        html.setAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+        walk(document.body);
+        var btn = document.getElementById("langToggle");
+        if (btn) btn.textContent = locale === "ar" ? "EN" : "ع";
+      }
+
+      // Re-translate content injected after load (country grid, modal bodies).
+      var mo = new MutationObserver(function (muts) {
+        if (locale !== "ar") return;
+        muts.forEach(function (m) {
+          m.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) walk(node);
+            else if (node.nodeType === 3 && node.parentElement) walk(node.parentElement);
+          });
+        });
+      });
+
+      function init() {
+        var btn = document.getElementById("langToggle");
+        if (btn) btn.addEventListener("click", function () {
+          locale = locale === "ar" ? "en" : "ar";
+          apply();
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+      window.__saLocale = function () { return locale; };
+    })();
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
