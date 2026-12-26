@@ -3485,9 +3485,16 @@ html[data-gate] .pip-mute { display: none; }
   position: fixed;
   inset: 0;
   z-index: 945;
+  /* Column flex + auto margins on the card centres it when it fits, and lets it
+     scroll from the top when it is taller than the screen. Row-direction flex
+     here clipped the overflow and would not touch-scroll on iOS. */
   display: flex;
+  flex-direction: column;
   padding: clamp(16px, 4vw, 48px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   background:
     radial-gradient(90% 70% at 20% 10%, rgba(0, 178, 188, 0.14), transparent 60%),
     var(--bg);
@@ -3880,6 +3887,7 @@ html[data-gate] .pip-mute { display: none; }
 .gate-card2 {
   width: min(1080px, 100%);
   margin: auto;
+  flex: 0 0 auto; /* never shrink below content height, so it scrolls not clips */
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: 26px;
