@@ -66,6 +66,10 @@ export default function Contact() {
                 <a href={`tel:${site.phone}`}>{site.phone}</a>
               </div>
               <div className="contact-row">
+                <span className="k">{t("Saudi Arabia")}</span>
+                <a href={`tel:${site.phoneSA}`} dir="ltr">{site.phoneSA}</a>
+              </div>
+              <div className="contact-row">
                 <span className="k">{t("Location")}</span>
                 <span>{t(site.location)}</span>
               </div>

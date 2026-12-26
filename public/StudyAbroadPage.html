@@ -350,7 +350,20 @@
       text-decoration: none; transition: all .25s var(--ease); white-space: nowrap; flex-shrink: 0;
     }
     .btn-primary:hover { background: var(--teal-dim); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,178,188,0.3); }
-    @media (max-width: 600px) { .cta-band { padding: 60px 20px; } }
+    .cta-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex-shrink: 0; }
+    .cta-phone {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-body); font-size: 0.92rem; font-weight: 500;
+      color: var(--white); text-decoration: none; transition: color .2s var(--ease);
+    }
+    .cta-phone i { color: var(--teal); }
+    .cta-phone:hover { color: var(--teal); }
+    html[dir="rtl"] .cta-actions { align-items: flex-start; }
+    @media (max-width: 600px) {
+      .cta-band { padding: 60px 20px; }
+      .cta-actions { align-items: stretch; width: 100%; }
+      .cta-phone { justify-content: center; }
+    }
 
     /* ═══════════════════════════════════════════
        MODAL
@@ -770,9 +783,14 @@
         <h2>Need help with your <em>application?</em></h2>
         <p>SOPs, visa document prep, university selection, and more, all handled by a British Council certified counselor.</p>
       </div>
-      <a href="/#contact" class="btn-primary">
-        Book a Free Consultation <i class="fas fa-arrow-right"></i>
-      </a>
+      <div class="cta-actions">
+        <a href="/#contact" class="btn-primary">
+          Book a Free Consultation <i class="fas fa-arrow-right"></i>
+        </a>
+        <a href="tel:+966596516059" class="cta-phone">
+          <i class="fas fa-phone"></i> Or call / WhatsApp: <bdi dir="ltr">+966 59 651 6059</bdi>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -1032,12 +1050,12 @@
         html += `
           <div class="finance-highlight">
             <i class="fas fa-coins"></i>
-            <p><strong>${f.label}: ${f.value}${converted}</strong>${f.note ? ', ' + f.note : ''}</p>
+            <p><strong><span class="fin-label">${f.label}</span>: ${f.value}${converted}</strong>${f.note ? ', <span class="fin-note">' + f.note + '</span>' : ''}</p>
           </div>`;
       });
 
       if (d.extra) {
-        html += `<p class="modal-extra"><i class="fas fa-info-circle"></i>${d.extra}</p>`;
+        html += `<p class="modal-extra"><i class="fas fa-info-circle"></i><span class="fin-note">${d.extra}</span></p>`;
       }
 
       html += `
@@ -1097,43 +1115,169 @@
         "Get Started": "ابدأ الآن",
         "Contact": "تواصل",
         // Hero ("Study Abroad" is shared with the nav key above)
-        "2026 Edition · Expert Verified": "",
+        "2026 Edition · Expert Verified": "إصدار ٢٠٢٦ · موثّق من خبير",
         "Requirements": "المتطلبات",
-        "Your expert gateway to verified document checklists and financial requirements for 9 global education destinations. Click a country to get started.": "",
-        "British Council Certified": "",
+        "Your expert gateway to verified document checklists and financial requirements for 9 global education destinations. Click a country to get started.":
+          "بوابتك الخبيرة إلى قوائم مستندات موثّقة ومتطلبات مالية لتسع وجهات تعليمية عالمية. انقر على بلد للبدء.",
+        "British Council Certified": "معتمد من المجلس الثقافي البريطاني",
         "9 Destinations": "٩ وجهات",
         "Updated 2026": "محدّث ٢٠٢٦",
         // Destinations section
         "Destinations": "الوجهات",
         "Choose your": "اختر",
         "destination": "وجهتك",
-        "Tap any country to view the full 2026 document checklist and financial requirements.": "",
+        "Tap any country to view the full 2026 document checklist and financial requirements.":
+          "اضغط على أي بلد لعرض قائمة مستندات ٢٠٢٦ كاملة والمتطلبات المالية.",
         "View Checklist": "عرض القائمة",
         // Support section
         "Our Support": "دعمنا",
         "What we": "بماذا",
         "help with": "نساعد",
-        "From the first checklist to the final visa stamp, we're with you every step.": "",
+        "From the first checklist to the final visa stamp, we're with you every step.":
+          "من أول قائمة تحقّق إلى ختم التأشيرة الأخير، نحن معك في كل خطوة.",
         "SOP Writing": "كتابة خطاب الغرض",
-        "A compelling Statement of Purpose crafted around your unique story and target university's expectations.": "",
+        "A compelling Statement of Purpose crafted around your unique story and target university's expectations.":
+          "خطاب غرض مقنع مصوغ حول قصتك الفريدة وتوقّعات جامعتك المستهدفة.",
         "CV Preparation": "إعداد السيرة الذاتية",
-        "ATS-friendly, internationally formatted CVs that meet the standards of global admissions teams.": "",
+        "ATS-friendly, internationally formatted CVs that meet the standards of global admissions teams.":
+          "سِيَر ذاتية متوافقة مع أنظمة التتبّع ومنسّقة عالميًا تلبّي معايير لجان القبول حول العالم.",
         "University Selection": "اختيار الجامعة",
-        "Shortlisting the right universities based on your profile, budget, and career goals, not just rankings.": "",
+        "Shortlisting the right universities based on your profile, budget, and career goals, not just rankings.":
+          "اختيار الجامعات المناسبة بناءً على ملفك وميزانيتك وأهدافك المهنية، لا على التصنيفات وحدها.",
         "Visa Document Prep": "تجهيز مستندات التأشيرة",
-        "Full guidance on financial documents, bank statements, sponsor affidavits, and application timelines.": "",
+        "Full guidance on financial documents, bank statements, sponsor affidavits, and application timelines.":
+          "إرشاد كامل حول المستندات المالية وكشوف الحساب وإقرارات الكفيل والجداول الزمنية للتقديم.",
         // CTA band
         "Need help with your": "تحتاج مساعدة في",
         "application?": "طلبك؟",
-        "SOPs, visa document prep, university selection, and more, all handled by a British Council certified counselor.": "",
+        "SOPs, visa document prep, university selection, and more, all handled by a British Council certified counselor.":
+          "خطابات الغرض وتجهيز مستندات التأشيرة واختيار الجامعة والمزيد، كلها على يد مستشار معتمد من المجلس الثقافي البريطاني.",
         "Book a Free Consultation": "احجز استشارة مجانية",
+        "Or call / WhatsApp:": "أو اتصل / واتساب:",
         // Footer
-        "© 2026 YAS Beyond Education. All rights reserved.": "",
-        // Modal
-        "// 2026 Document Checklist & Financial Requirements": "",
+        "© 2026 YAS Beyond Education. All rights reserved.":
+          "© ٢٠٢٦ YAS Beyond Education. جميع الحقوق محفوظة.",
+        // Modal chrome
+        "// 2026 Document Checklist & Financial Requirements":
+          "// قائمة مستندات ٢٠٢٦ والمتطلبات المالية",
         "Academic & Professional Documents": "المستندات الأكاديمية والمهنية",
         "Financial Requirements": "المتطلبات المالية",
-        "Show in": "اعرض بـ"
+        "Show in": "اعرض بـ",
+        "Need help preparing these documents?": "تحتاج مساعدة في تجهيز هذه المستندات؟",
+        "Get Counseling": "احصل على استشارة",
+
+        // ── Country names ──
+        "Australia": "أستراليا",
+        "United Kingdom": "المملكة المتحدة",
+        "Canada": "كندا",
+        "China": "الصين",
+        "Malaysia": "ماليزيا",
+        "Malta": "مالطا",
+        "New Zealand": "نيوزيلندا",
+        "South Korea": "كوريا الجنوبية",
+        "Sweden": "السويد",
+
+        // ── Academic & professional documents ──
+        "Academic transcripts and certificates from SSC to Masters level.":
+          "كشوف الدرجات والشهادات الأكاديمية من الثانوية حتى الماجستير.",
+        "English Proficiency scores through IELTS or PTE.":
+          "درجات إتقان اللغة الإنجليزية عبر IELTS أو PTE.",
+        "A detailed CV and employment proof, job certificates and salary slips from the last six months for Masters applicants.":
+          "سيرة ذاتية مفصّلة وإثبات عمل وشهادات وظيفية وقسائم رواتب آخر ستة أشهر لطلاب الماجستير.",
+        "Identity documents including Passport, National ID (NID), and photos.":
+          "مستندات الهوية بما فيها جواز السفر والهوية الوطنية والصور.",
+        "Scanned copy of Passport information page and all academic records from SSC to Masters.":
+          "نسخة ممسوحة من صفحة بيانات جواز السفر وجميع السجلات الأكاديمية من الثانوية حتى الماجستير.",
+        "English Proficiency via IELTS, TOEFL, or Duolingo.":
+          "إتقان اللغة الإنجليزية عبر IELTS أو TOEFL أو Duolingo.",
+        "Typically 2–3 Recommendation Letters (LOR); postgraduate students need one academic and one professional reference.":
+          "عادةً ٢–٣ خطابات توصية (LOR)؛ ويحتاج طلاب الدراسات العليا إلى مرجع أكاديمي وآخر مهني.",
+        "A Statement of Purpose (SOP), CV/Resume, and optional work experience or extracurricular certificates.":
+          "خطاب غرض (SOP) وسيرة ذاتية، وشهادات خبرة عمل أو أنشطة لا صفّية اختيارية.",
+        "Passport, academic transcripts (SSC to Masters), and English scores (IELTS/TOEFL/Duolingo).":
+          "جواز السفر وكشوف الدرجات الأكاديمية (من الثانوية حتى الماجستير) ودرجات اللغة الإنجليزية (IELTS/TOEFL/Duolingo).",
+        "2–3 LORs, SOP, CV/Resume, and work experience letters if applicable.":
+          "٢–٣ خطابات توصية وخطاب غرض وسيرة ذاتية وخطابات خبرة عمل إن وُجدت.",
+        "A Police Clearance Certificate with a minimum of 6 months validity is mandatory.":
+          "شهادة خلوّ سوابق صالحة لستة أشهر على الأقل إلزامية.",
+        "Passport, academic certificates (SSC to Masters), and English Proficiency scores.":
+          "جواز السفر والشهادات الأكاديمية (من الثانوية حتى الماجستير) ودرجات إتقان اللغة الإنجليزية.",
+        "Standard 2–3 LORs, SOP, and CV.": "٢–٣ خطابات توصية معتادة وخطاب غرض وسيرة ذاتية.",
+        "A Police Clearance Certificate valid for 6 months is required.":
+          "مطلوب شهادة خلوّ سوابق صالحة لستة أشهر.",
+        "Academic history from SSC to Masters level and English proficiency scores.":
+          "السجل الأكاديمي من الثانوية حتى الماجستير ودرجات إتقان اللغة الإنجليزية.",
+        "Standard application documents: Passport, SOP, CV, and 2–3 LORs.":
+          "مستندات التقديم المعتادة: جواز السفر وخطاب الغرض والسيرة الذاتية و٢–٣ خطابات توصية.",
+        "Optional work experience letters and extracurricular certificates.":
+          "خطابات خبرة عمل وشهادات أنشطة لا صفّية اختيارية.",
+        "Passport, academic records (SSC to Masters), and English proficiency test results.":
+          "جواز السفر والسجلات الأكاديمية (من الثانوية حتى الماجستير) ونتائج اختبار إتقان الإنجليزية.",
+        "SOP, CV, and 2–3 Recommendation Letters.":
+          "خطاب غرض وسيرة ذاتية و٢–٣ خطابات توصية.",
+        "Passport, transcripts, English scores, 2–3 LORs, SOP, and CV.":
+          "جواز السفر وكشوف الدرجات ودرجات اللغة الإنجليزية و٢–٣ خطابات توصية وخطاب غرض وسيرة ذاتية.",
+        "A Gap Explanation Letter and a Police Clearance Certificate (6 months validity) are required.":
+          "مطلوب خطاب توضيح فجوة دراسية وشهادة خلوّ سوابق (صالحة لستة أشهر).",
+        "Passport, academic transcripts, and English proficiency results.":
+          "جواز السفر وكشوف الدرجات الأكاديمية ونتائج إتقان اللغة الإنجليزية.",
+        "2–3 LORs, SOP, and CV.": "٢–٣ خطابات توصية وخطاب غرض وسيرة ذاتية.",
+        "Police Clearance (6 months) and Apostilled extracurricular certificates are necessary.":
+          "شهادة خلوّ سوابق (ستة أشهر) وشهادات أنشطة لا صفّية مصدّقة (أبوستيل) ضرورية.",
+        "Passport, academic certificates (SSC to Masters), and English scores.":
+          "جواز السفر والشهادات الأكاديمية (من الثانوية حتى الماجستير) ودرجات اللغة الإنجليزية.",
+        "SOP, CV, and 2–3 LORs.": "خطاب غرض وسيرة ذاتية و٢–٣ خطابات توصية.",
+
+        // ── Finance labels ──
+        "Required Bank Record": "الرصيد البنكي المطلوب",
+        "Expected Tuition": "الرسوم الدراسية المتوقّعة",
+        "Annual Living Costs": "تكاليف المعيشة السنوية",
+        "Inside London (total funds)": "داخل لندن (إجمالي المبالغ)",
+        "Outside London (total funds)": "خارج لندن (إجمالي المبالغ)",
+        "Approximate Tuition": "الرسوم الدراسية التقريبية",
+        "Tuition Range": "نطاق الرسوم الدراسية",
+        "Bank Statement Required": "كشف حساب بنكي مطلوب",
+        "UG Tuition (approx.)": "رسوم البكالوريوس (تقريبًا)",
+        "PG Tuition (approx.)": "رسوم الدراسات العليا (تقريبًا)",
+        "Bank Statement": "كشف الحساب البنكي",
+        "Living Expenses (est.)": "نفقات المعيشة (تقديري)",
+        "UG Tuition": "رسوم البكالوريوس",
+        "PG Tuition": "رسوم الدراسات العليا",
+        "Annual Tuition": "الرسوم الدراسية السنوية",
+        "Dormitory Fee (6 months)": "رسوم السكن (٦ أشهر)",
+        "Minimum Bank Statement": "الحد الأدنى لكشف الحساب",
+        "Tuition Per Semester": "الرسوم لكل فصل دراسي",
+        "Application Fee": "رسوم التقديم",
+
+        // ── Finance notes ──
+        "in FDR or savings with 6-month maturity":
+          "في وديعة ثابتة أو مدّخرات باستحقاق ستة أشهر",
+        "depending on the program": "حسب البرنامج",
+        "(29,710 AUD) for students in Sydney": "(٢٩٬٧١٠ دولار أسترالي) للطلاب في سيدني",
+        "required": "مطلوب",
+        "varies by institution": "يختلف حسب المؤسسة",
+        "approximately": "تقريبًا",
+        "with 3 months maturity": "باستحقاق ثلاثة أشهر",
+        "~8.5 Lac BDT": "≈ ٨٫٥ لك تاكا",
+        "~14.2 Lac BDT": "≈ ١٤٫٢ لك تاكا",
+        "per year": "سنويًا",
+        "~19.2 Lac BDT, 6 months maturity": "≈ ١٩٫٢ لك تاكا، استحقاق ستة أشهر",
+        "~12 Lac BDT, scholarships based on IELTS":
+          "≈ ١٢ لك تاكا، مِنح بناءً على درجة الآيلتس",
+        "mandatory": "إلزامي",
+        "non-refundable": "غير قابلة للاسترداد",
+
+        // ── Country extra notes ──
+        "Extensive compliance documents required: CA Valuation Report, Sponsor Affidavit, 3 years of Income Tax Returns, and property deeds.":
+          "مطلوب مستندات امتثال شاملة: تقرير تقييم من محاسب قانوني، وإقرار كفيل، وإقرارات ضريبة الدخل لثلاث سنوات، وصكوك ملكية.",
+        "Bank statement required as financial proof covering tuition and living expenses.":
+          "كشف حساب بنكي مطلوب كإثبات مالي يغطّي الرسوم الدراسية ونفقات المعيشة.",
+        "Bank statement must cover both tuition fees and annual living expenses.":
+          "يجب أن يغطّي كشف الحساب الرسوم الدراسية ونفقات المعيشة السنوية معًا.",
+        "Bank statement must be provided to cover tuition and living costs.":
+          "يجب تقديم كشف حساب يغطّي الرسوم الدراسية وتكاليف المعيشة.",
+        "Bank statement showing proof of funds for tuition and living costs.":
+          "كشف حساب يُظهر إثبات الأموال للرسوم الدراسية وتكاليف المعيشة."
       };
 
       var locale = "en";                 // always start English
